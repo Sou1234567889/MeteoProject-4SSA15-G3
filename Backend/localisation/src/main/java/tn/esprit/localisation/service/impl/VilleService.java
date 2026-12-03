@@ -1,0 +1,92 @@
+package tn.esprit.localisation.service.impl;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.localisation.dto.VilleRequest;
+import tn.esprit.localisation.dto.VilleResponse;
+import tn.esprit.localisation.entity.Region;
+import tn.esprit.localisation.entity.Ville;
+import tn.esprit.localisation.exception.ConflictException;
+import tn.esprit.localisation.exception.ResourceNotFoundException;
+import tn.esprit.localisation.repository.IRegionRepository;
+import tn.esprit.localisation.repository.IVilleRepository;
+import tn.esprit.localisation.service.IVilleService;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class VilleService implements IVilleService {
+
+    private final IVilleRepository villeRepository;
+    private final IRegionRepository regionRepository;
+
+    @Override
+    public List<VilleResponse> findAll(Long regionId, String nom) {
+        List<Ville> list;
+        if (regionId != null) {
+            list = villeRepository.findByRegionId(regionId);
+        } else if (nom != null && !nom.isBlank()) {
+            list = villeRepository.findByNomContainingIgnoreCase(nom.trim());
+        } else {
+            list = villeRepository.findAll();
+        }
+        return list.stream().map(this::toResponse).toList();
+    }
+
+    @Override
+    public VilleResponse findById(Long id) {
+        return toResponse(getOrThrow(id));
+    }
+
+    @Override
+    @Transactional
+    public VilleResponse create(VilleRequest request) {
+        Region region = regionRepository.findById(request.regionId())
+                .orElseThrow(() -> new ResourceNotFoundException("Region", request.regionId()));
+        if (villeRepository.existsByNomIgnoreCaseAndRegionId(request.nom(), region.getId())) {
+            throw new ConflictException("Cette ville existe déjà dans la région " + region.getNom());
+        }
+        Ville ville = Ville.builder()
+                .nom(request.nom().trim())
+                .region(region)
+                .latitude(request.latitude())
+                .longitude(request.longitude())
+                .build();
+        return toResponse(villeRepository.save(ville));
+    }
+
+    @Override
+    @Transactional
+    public VilleResponse update(Long id, VilleRequest request) {
+        Ville ville = getOrThrow(id);
+        Region region = regionRepository.findById(request.regionId())
+                .orElseThrow(() -> new ResourceNotFoundException("Region", request.regionId()));
+        if (villeRepository.existsByNomIgnoreCaseAndRegionIdAndIdNot(request.nom(), region.getId(), id)) {
+            throw new ConflictException("Cette ville existe déjà dans la région " + region.getNom());
+        }
+        ville.setNom(request.nom().trim());
+        ville.setRegion(region);
+        ville.setLatitude(request.latitude());
+        ville.setLongitude(request.longitude());
+        return toResponse(villeRepository.save(ville));
+    }
+
+    @Override
+    @Transactional
+    public void delete(Long id) {
+        villeRepository.delete(getOrThrow(id));
+    }
+
+    private Ville getOrThrow(Long id) {
+        return villeRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Ville", id));
+    }
+
+    private VilleResponse toResponse(Ville v) {
+        return new VilleResponse(v.getId(), v.getNom(), v.getRegion().getId(),
+                v.getRegion().getNom(), v.getLatitude(), v.getLongitude());
+    }
+}
