@@ -1,1 +1,28 @@
-<p>header works!</p>
+<header class="header">
+
+  <div class="titre">
+    <h2>Plateforme météorologique</h2>
+    <p>Consultation et gestion des données météo</p>
+  </div>
+
+  <form class="recherche" (ngSubmit)="rechercher()">
+
+    <input
+      type="text"
+      name="recherche"
+      [(ngModel)]="recherche"
+      placeholder="Rechercher une ville"
+      aria-label="Rechercher une ville"
+      required
+    >
+
+    <button type="submit">Rechercher</button>
+
+  </form>
+
+  <div class="actions">
+    <a routerLink="/notifications">Notifications</a>
+    <a routerLink="/login" class="connexion">Connexion</a>
+  </div>
+
+</header>

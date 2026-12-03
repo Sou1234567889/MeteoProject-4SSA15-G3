@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+﻿import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { Preferences } from './preferences';
 
@@ -20,3 +20,4 @@ describe('Preferences', () => {
     expect(component).toBeTruthy();
   });
 });
+

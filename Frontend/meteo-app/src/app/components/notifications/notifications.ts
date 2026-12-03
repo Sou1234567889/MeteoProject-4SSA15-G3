@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+﻿import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-notifications',
   imports: [],
   templateUrl: './notifications.html',
-  styleUrl: './notifications.scss',
+  styleUrl: './notifications.css',
 })
 export class Notifications {}
+

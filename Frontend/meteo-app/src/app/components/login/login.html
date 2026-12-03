@@ -1,1 +1,59 @@
-<p>login works!</p>
+<div class="login-container">
+
+  <div class="login-card">
+
+    <img src="images/logo (2).png"
+         alt="MeteoProject"
+         class="logo">
+
+    <h2>Connexion</h2>
+
+    <p class="description">
+      Connectez-vous à votre espace personnel.
+    </p>
+
+    <form #f="ngForm" (ngSubmit)="connecter()">
+
+      <div class="form-group">
+        <label for="email">Adresse email</label>
+
+        <input
+          id="email"
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="exemple@email.com"
+          required
+          email>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Mot de passe</label>
+
+        <input
+          id="password"
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Votre mot de passe"
+          required>
+      </div>
+
+      <button type="submit" [disabled]="f.invalid">
+        Se connecter
+      </button>
+
+      @if (message) {
+        <p class="message">{{ message }}</p>
+      }
+
+    </form>
+
+    <p class="inscription">
+      Vous n'avez pas de compte ?
+      <a routerLink="/register">Créer un compte</a>
+    </p>
+
+  </div>
+
+</div>

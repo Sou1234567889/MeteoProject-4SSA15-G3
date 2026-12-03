@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+﻿import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { Historique } from './historique';
 
@@ -20,3 +20,4 @@ describe('Historique', () => {
     expect(component).toBeTruthy();
   });
 });
+

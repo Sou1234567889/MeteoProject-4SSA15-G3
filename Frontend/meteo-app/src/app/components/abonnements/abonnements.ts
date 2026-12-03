@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+﻿import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-abonnements',
   imports: [],
   templateUrl: './abonnements.html',
-  styleUrl: './abonnements.scss',
+  styleUrl: './abonnements.css',
 })
 export class Abonnements {}
+
