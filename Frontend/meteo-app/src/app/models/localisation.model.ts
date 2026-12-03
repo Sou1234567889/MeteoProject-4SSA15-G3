@@ -6,23 +6,40 @@
   OCEANIE = 'OCEANIE'
 }
 
-export interface Pays {
-  id?: number;
+// Pays
+
+export interface PaysRequest {
   nom: string;
   code: string;
   continent: Continent;
 }
 
-export interface Region {
-  id?: number;
-  nom: string;
-  idPays: number;
+export interface Pays extends PaysRequest {
+  id: number;
 }
 
-export interface Ville {
-  id?: number;
+// Region
+
+export interface RegionRequest {
   nom: string;
-  idRegion: number;
+  paysId: number;
+}
+
+export interface Region extends RegionRequest {
+  id: number;
+  paysNom: string;
+}
+
+// Ville
+
+export interface VilleRequest {
+  nom: string;
+  regionId: number;
   latitude: number;
   longitude: number;
+}
+
+export interface Ville extends VilleRequest {
+  id: number;
+  regionNom: string;
 }

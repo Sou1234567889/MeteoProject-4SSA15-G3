@@ -1,1 +1,974 @@
-<p>meteo works!</p>
+<div class="meteo-page"
+     [attr.inert]="modalOuvert() || modalSuppression() ? '' : null">
+
+  <!-- En-tête -->
+
+  <div class="page-header">
+
+    <div>
+
+      <span class="page-category">
+        GESTION MÉTÉOROLOGIQUE
+      </span>
+
+      <h1>Données météorologiques</h1>
+
+      <p>
+        Consultez et gérez les observations
+        météorologiques par ville.
+      </p>
+
+    </div>
+
+    <button
+      class="primary"
+      type="button"
+      [disabled]="chargement() ||
+                  chargementVilles() ||
+                  villes().length === 0"
+      (click)="ouvrirAjout()">
+
+      + Ajouter une donnée
+
+    </button>
+
+  </div>
+
+  <!-- Statistiques -->
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+
+      <span>Observations</span>
+
+      <h2>{{ total() }}</h2>
+
+      <p>Données enregistrées</p>
+
+    </div>
+
+    <div class="stat-card">
+
+      <span>Villes observées</span>
+
+      <h2>{{ nombreVilles() }}</h2>
+
+      <p>Villes avec données météo</p>
+
+    </div>
+
+    <div class="stat-card temperature-card">
+
+      <div>
+
+        <span>Température moyenne</span>
+
+        <h2>{{ temperatureMoyenne() }}</h2>
+
+        <p>Observations affichées</p>
+
+      </div>
+
+      @if (donnees().length > 0) {
+
+        <img
+          class="stat-weather-image"
+          [src]="imageCondition(donnees()[0].condition)"
+          alt="Condition de la première observation">
+
+      }
+
+    </div>
+
+  </div>
+
+  <!-- Messages -->
+
+  @if (message()) {
+
+    <div class="message success" role="status">
+
+      {{ message() }}
+
+      <button
+        class="close-message"
+        type="button"
+        aria-label="Fermer le message"
+        (click)="message.set('')">
+
+        &times;
+
+      </button>
+
+    </div>
+
+  }
+
+  @if (erreur()) {
+
+    <div class="message error" role="alert">
+
+      {{ erreur() }}
+
+    </div>
+
+  }
+
+  @if (erreurVilles()) {
+
+    <div class="message error" role="alert">
+
+      {{ erreurVilles() }}
+
+    </div>
+
+  }
+
+  <!-- Recherche dynamique -->
+
+  <section class="card search-card">
+
+    <div class="card-header">
+
+      <div>
+
+        <h2>Rechercher une ville</h2>
+
+        <p>
+          Sélectionnez une ville pour afficher
+          automatiquement ses observations.
+        </p>
+
+      </div>
+
+    </div>
+
+    <div class="search-form">
+
+      <div class="form-group">
+
+        <label for="recherche">
+          Sélectionner une ville
+        </label>
+
+        <select
+          id="recherche"
+          [ngModel]="recherche"
+          (ngModelChange)="changerVille($event)"
+          [disabled]="chargement() ||
+                      chargementVilles() ||
+                      !!erreurVilles()">
+
+          <option value="">
+
+            Toutes les villes
+
+          </option>
+
+          @for (v of villes(); track v.id) {
+
+            <option [value]="v.id">
+
+              {{ v.nom }}
+
+            </option>
+
+          }
+
+        </select>
+
+        @if (chargementVilles()) {
+
+          <small>
+            Chargement des villes...
+          </small>
+
+        }
+
+      </div>
+
+    </div>
+
+    @if (recherche) {
+
+      <div class="selected-city">
+
+        Ville sélectionnée :
+
+        <strong>
+          {{ nomVille(recherche) }}
+        </strong>
+
+        <span>
+          Région : {{ nomRegion(recherche) }}
+        </span>
+
+      </div>
+
+    }
+
+  </section>
+
+  <!-- Tableau -->
+
+  <section class="card table-card">
+
+    <div class="card-header">
+
+      <div>
+
+        <h2>Observations météorologiques</h2>
+
+        <p>
+          Liste des données enregistrées.
+        </p>
+
+      </div>
+
+      <span class="result-count">
+
+        {{ total() }} observation(s)
+
+      </span>
+
+    </div>
+
+    @if (chargement()) {
+
+      <div class="loading">
+
+        <div class="spinner"></div>
+
+        <p>Chargement des données...</p>
+
+      </div>
+
+    } @else {
+
+      <div class="table-container">
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th>Ville</th>
+              <th>Condition</th>
+              <th>Température</th>
+              <th>Humidité</th>
+              <th>Vent</th>
+              <th>Qualité de l'air</th>
+              <th>Indice UV</th>
+              <th>Actions</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (d of donnees(); track d.id) {
+
+              <tr>
+
+                <!-- Ville -->
+
+                <td>
+
+                  <div class="city-cell">
+
+                    <strong>
+
+                      {{ nomVille(d.idVille) }}
+
+                    </strong>
+
+                    <small>
+
+                      Région : {{ nomRegion(d.idVille) }}
+
+                    </small>
+
+                  </div>
+
+                </td>
+
+                <!-- Condition météo -->
+
+                <td>
+
+                  <div class="weather-condition">
+
+                    <img
+                      class="weather-icon"
+                      [src]="imageCondition(d.condition)"
+                      [alt]="formatCondition(d.condition)">
+
+                    <span>
+
+                      {{ formatCondition(d.condition) }}
+
+                    </span>
+
+                  </div>
+
+                </td>
+
+                <!-- Température -->
+
+                <td class="temperature">
+
+                  {{ d.temperature }}°C
+
+                </td>
+
+                <!-- Humidité -->
+
+                <td>
+
+                  {{ d.humidite }} %
+
+                </td>
+
+                <!-- Vent -->
+
+                <td>
+
+                  {{ d.vitesseVent }} km/h
+
+                </td>
+
+                <!-- Qualité air -->
+
+                <td>
+
+                  {{ d.qualiteAir }}
+
+                </td>
+
+                <!-- UV -->
+
+                <td>
+
+                  {{ d.uvIndex }}
+
+                </td>
+
+                <!-- Actions -->
+
+                <td>
+
+                  <div class="actions">
+
+                    <button
+                      class="edit"
+                      type="button"
+                      [disabled]="chargementVilles() ||
+                                  !!erreurVilles()"
+                      (click)="modifier(d)">
+
+                      Modifier
+
+                    </button>
+
+                    <button
+                      class="delete"
+                      type="button"
+                      (click)="ouvrirSuppression(d)">
+
+                      Supprimer
+
+                    </button>
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+
+                <td colspan="8">
+
+                  <div class="empty">
+
+                    <img
+                      class="empty-image"
+                      src="images/weather/nuageux.png"
+                      alt="">
+
+                    @if (erreur()) {
+
+                      <h3>Données indisponibles</h3>
+
+                      <p>{{ erreur() }}</p>
+
+                    } @else {
+
+                      <h3>Aucune observation</h3>
+
+                      <p>
+
+                        @if (recherche) {
+
+                          Aucune donnée météorologique
+                          enregistrée pour
+                          {{ nomVille(recherche) }}.
+
+                        } @else {
+
+                          Aucune donnée météorologique
+                          enregistrée.
+
+                        }
+
+                      </p>
+
+                      <button
+                        class="primary"
+                        type="button"
+                        [disabled]="chargementVilles() ||
+                                    villes().length === 0"
+                        (click)="ouvrirAjout()">
+
+                        + Ajouter une donnée
+
+                      </button>
+
+                    }
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <div class="table-footer">
+
+        <span>
+
+          {{ total() }} observation(s) affichée(s)
+
+        </span>
+
+      </div>
+
+    }
+
+  </section>
+
+  <div class="source">
+
+    Sources : Microservices Météo et Localisation
+
+  </div>
+
+</div>
+
+<!-- POPUP AJOUT ET MODIFICATION -->
+
+@if (modalOuvert()) {
+
+  <div
+    class="modal-overlay"
+    (click)="fermerModal()">
+
+    <section
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+
+        <div>
+
+          <span class="page-category">
+
+            GESTION MÉTÉOROLOGIQUE
+
+          </span>
+
+          <h2 id="modal-title">
+
+            {{ idModification !== null
+              ? 'Modifier une donnée'
+              : 'Ajouter une donnée' }}
+
+          </h2>
+
+          <p>
+
+            Renseignez les informations météorologiques.
+
+          </p>
+
+        </div>
+
+        <button
+          class="close"
+          type="button"
+          aria-label="Fermer"
+          [disabled]="enCours()"
+          (click)="fermerModal()">
+
+          &times;
+
+        </button>
+
+      </div>
+
+      <form
+        #meteoForm="ngForm"
+        (ngSubmit)="enregistrer()">
+
+        <div class="modal-body">
+
+          @if (erreurModal()) {
+
+            <div class="message error" role="alert">
+
+              {{ erreurModal() }}
+
+            </div>
+
+          }
+
+          <!-- Aperçu météo -->
+
+          <div class="weather-preview">
+
+            <img
+              class="preview-image"
+              [src]="imageCondition(formulaire.condition)"
+              [alt]="formatCondition(formulaire.condition)">
+
+            <div>
+
+              <span>APERÇU MÉTÉO</span>
+
+              <h3>
+
+                {{ formulaire.idVille
+                  ? nomVille(formulaire.idVille)
+                  : 'Sélectionner une ville' }}
+
+              </h3>
+
+              <h2>
+
+                {{ formulaire.temperature }}°C
+
+              </h2>
+
+              <p>
+
+                {{ formatCondition(formulaire.condition) }}
+
+              </p>
+
+            </div>
+
+          </div>
+
+          <div class="form-grid">
+
+            <!-- Ville -->
+
+            <div class="form-group full-width">
+
+              <label for="villeModal">
+
+                Ville *
+
+              </label>
+
+              <select
+                id="villeModal"
+                name="idVille"
+                [(ngModel)]="formulaire.idVille"
+                required>
+
+                <option value="" disabled>
+
+                  Sélectionner une ville
+
+                </option>
+
+                @if (
+                  formulaire.idVille &&
+                  !villeExiste(formulaire.idVille)
+                ) {
+
+                  <option
+                    [value]="formulaire.idVille"
+                    disabled>
+
+                    Ville {{ formulaire.idVille }} indisponible
+
+                  </option>
+
+                }
+
+                @for (v of villes(); track v.id) {
+
+                  <option [value]="v.id">
+
+                    {{ v.nom }}
+
+                  </option>
+
+                }
+
+              </select>
+
+              @if (villeExiste(formulaire.idVille)) {
+
+                <small>
+
+                  Région :
+                  {{ nomRegion(formulaire.idVille) }}
+
+                </small>
+
+              }
+
+            </div>
+
+            <!-- Température -->
+
+            <div class="form-group">
+
+              <label for="temperature">
+
+                Température (°C) *
+
+              </label>
+
+              <input
+                id="temperature"
+                type="number"
+                name="temperature"
+                [(ngModel)]="formulaire.temperature"
+                step="any"
+                required>
+
+            </div>
+
+            <!-- Humidité -->
+
+            <div class="form-group">
+
+              <label for="humidite">
+
+                Humidité (%) *
+
+              </label>
+
+              <input
+                id="humidite"
+                type="number"
+                name="humidite"
+                [(ngModel)]="formulaire.humidite"
+                min="0"
+                max="100"
+                step="any"
+                required>
+
+            </div>
+
+            <!-- Vent -->
+
+            <div class="form-group">
+
+              <label for="vent">
+
+                Vitesse du vent (km/h) *
+
+              </label>
+
+              <input
+                id="vent"
+                type="number"
+                name="vitesseVent"
+                [(ngModel)]="formulaire.vitesseVent"
+                min="0"
+                step="any"
+                required>
+
+            </div>
+
+            <!-- Condition -->
+
+            <div class="form-group">
+
+              <label for="condition">
+
+                Condition *
+
+              </label>
+
+              <select
+                id="condition"
+                name="condition"
+                [(ngModel)]="formulaire.condition"
+                required>
+
+                @for (c of conditions; track c) {
+
+                  <option [ngValue]="c">
+
+                    {{ formatCondition(c) }}
+
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+            <!-- Qualité air -->
+
+            <div class="form-group">
+
+              <label for="qualiteAir">
+
+                Qualité de l'air *
+
+              </label>
+
+              <input
+                id="qualiteAir"
+                type="number"
+                name="qualiteAir"
+                [(ngModel)]="formulaire.qualiteAir"
+                min="0"
+                step="any"
+                required>
+
+            </div>
+
+            <!-- Indice UV -->
+
+            <div class="form-group">
+
+              <label for="uvIndex">
+
+                Indice UV *
+
+              </label>
+
+              <input
+                id="uvIndex"
+                type="number"
+                name="uvIndex"
+                [(ngModel)]="formulaire.uvIndex"
+                min="0"
+                step="any"
+                required>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Boutons du formulaire -->
+
+        <div class="modal-footer">
+
+          <button
+            class="secondary"
+            type="button"
+            [disabled]="enCours()"
+            (click)="fermerModal()">
+
+            Annuler
+
+          </button>
+
+          <button
+            class="primary"
+            type="submit"
+            [disabled]="meteoForm.invalid ||
+                        enCours() ||
+                        !villeExiste(formulaire.idVille)">
+
+            @if (enCours()) {
+
+              Enregistrement...
+
+            } @else {
+
+              {{ idModification !== null
+                ? 'Enregistrer'
+                : 'Ajouter' }}
+
+            }
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+
+  </div>
+
+}
+
+<!-- POPUP SUPPRESSION -->
+
+@if (modalSuppression()) {
+
+  <div
+    class="modal-overlay"
+    (click)="fermerSuppression()">
+
+    <section
+      class="modal modal-small"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-title"
+      (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+
+        <div>
+
+          <h2 id="delete-title">
+
+            Confirmer la suppression
+
+          </h2>
+
+          <p>
+
+            Cette action est irréversible.
+
+          </p>
+
+        </div>
+
+        <button
+          class="close"
+          type="button"
+          aria-label="Fermer"
+          [disabled]="enCours()"
+          (click)="fermerSuppression()">
+
+          &times;
+
+        </button>
+
+      </div>
+
+      <div class="modal-body">
+
+        @if (donneeASupprimer; as d) {
+
+          <p>
+
+            Voulez-vous supprimer cette observation
+            météorologique de
+
+            <strong>
+
+              {{ nomVille(d.idVille) }}
+
+            </strong> ?
+
+          </p>
+
+          <div class="delete-preview">
+
+            <img
+              [src]="imageCondition(d.condition)"
+              [alt]="formatCondition(d.condition)">
+
+            <div>
+
+              <strong>
+
+                {{ nomVille(d.idVille) }}
+
+              </strong>
+
+              <p>
+
+                {{ d.temperature }}°C —
+                {{ formatCondition(d.condition) }}
+
+              </p>
+
+            </div>
+
+          </div>
+
+        }
+
+        <div class="warning">
+
+          Cette observation sera définitivement
+          supprimée de la base de données.
+
+        </div>
+
+        @if (erreurModal()) {
+
+          <div class="message error" role="alert">
+
+            {{ erreurModal() }}
+
+          </div>
+
+        }
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          class="secondary"
+          type="button"
+          [disabled]="enCours()"
+          (click)="fermerSuppression()">
+
+          Annuler
+
+        </button>
+
+        <button
+          class="danger"
+          type="button"
+          [disabled]="enCours()"
+          (click)="confirmerSuppression()">
+
+          {{ enCours()
+            ? 'Suppression...'
+            : 'Supprimer' }}
+
+        </button>
+
+      </div>
+
+    </section>
+
+  </div>
+
+}
