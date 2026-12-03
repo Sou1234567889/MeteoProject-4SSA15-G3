@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+﻿import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { Notifications } from './notifications';
 
@@ -20,3 +20,4 @@ describe('Notifications', () => {
     expect(component).toBeTruthy();
   });
 });
+

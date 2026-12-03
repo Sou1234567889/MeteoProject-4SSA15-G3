@@ -1,1 +1,82 @@
-<p>register works!</p>
+<div class="register-container">
+
+  <div class="register-card">
+
+    <img src="images/logo (2).png"
+         alt="MeteoProject"
+         class="logo">
+
+    <h2>Créer un compte</h2>
+
+    <p class="description">
+      Bienvenue sur MeteoProject
+    </p>
+
+    <form #f="ngForm" (ngSubmit)="inscrire()">
+
+      <div class="form-group">
+        <label>Nom d'utilisateur</label>
+
+        <input type="text"
+               name="nomUtilisateur"
+               [(ngModel)]="nomUtilisateur"
+               placeholder="Votre nom d'utilisateur"
+               minlength="3"
+               required>
+      </div>
+
+      <div class="form-group">
+        <label>Adresse email</label>
+
+        <input type="email"
+               name="email"
+               [(ngModel)]="email"
+               placeholder="exemple@email.com"
+               required
+               email>
+      </div>
+
+      <div class="form-group">
+        <label>Mot de passe</label>
+
+        <input type="password"
+               name="password"
+               [(ngModel)]="password"
+               placeholder="Minimum 8 caractères"
+               minlength="8"
+               required>
+      </div>
+
+      <div class="form-group">
+        <label>Confirmer le mot de passe</label>
+
+        <input type="password"
+               name="confirmation"
+               [(ngModel)]="confirmation"
+               placeholder="Confirmer votre mot de passe"
+               required>
+      </div>
+
+      <button type="submit" [disabled]="f.invalid">
+        S'inscrire
+      </button>
+
+      @if (message) {
+        <p class="message">{{ message }}</p>
+      }
+
+    </form>
+
+    <p class="connexion">
+      Vous avez déjà un compte ?
+      <a routerLink="/login">Se connecter</a>
+    </p>
+
+    <div class="footer-register">
+      <img src="images/esprit.png" alt="ESPRIT">
+      <p>4SSA15 - Groupe 3</p>
+    </div>
+
+  </div>
+
+</div>

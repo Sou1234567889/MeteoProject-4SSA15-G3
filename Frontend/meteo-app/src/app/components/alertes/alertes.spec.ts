@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+﻿import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { Alertes } from './alertes';
 
@@ -20,3 +20,4 @@ describe('Alertes', () => {
     expect(component).toBeTruthy();
   });
 });
+

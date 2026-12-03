@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+﻿import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-previsions',
   imports: [],
   templateUrl: './previsions.html',
-  styleUrl: './previsions.scss',
+  styleUrl: './previsions.css',
 })
 export class Previsions {}
+

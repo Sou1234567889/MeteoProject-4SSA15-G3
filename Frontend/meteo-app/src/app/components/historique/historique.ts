@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+﻿import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-historique',
   imports: [],
   templateUrl: './historique.html',
-  styleUrl: './historique.scss',
+  styleUrl: './historique.css',
 })
 export class Historique {}
+

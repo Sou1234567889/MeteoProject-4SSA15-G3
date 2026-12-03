@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+﻿import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-localisation',
   imports: [],
   templateUrl: './localisation.html',
-  styleUrl: './localisation.scss',
+  styleUrl: './localisation.css',
 })
 export class Localisation {}
+
