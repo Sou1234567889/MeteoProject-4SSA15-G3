@@ -1,5 +1,7 @@
-package esprit.meteo.alertes;
+package esprit.meteo.alertes.controller;
 
+import esprit.meteo.alertes.repository.SeuilAlerteRepository;
+import esprit.meteo.alertes.entity.SeuilAlerte;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

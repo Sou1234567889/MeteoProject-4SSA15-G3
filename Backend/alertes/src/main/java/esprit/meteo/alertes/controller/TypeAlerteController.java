@@ -1,5 +1,7 @@
-package esprit.meteo.alertes;
+package esprit.meteo.alertes.controller;
 
+import esprit.meteo.alertes.repository.TypeAlerteRepository;
+import esprit.meteo.alertes.entity.TypeAlerte;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 

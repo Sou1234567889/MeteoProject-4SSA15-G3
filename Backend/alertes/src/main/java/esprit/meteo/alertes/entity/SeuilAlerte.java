@@ -1,4 +1,4 @@
-package esprit.meteo.alertes;
+package esprit.meteo.alertes.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;

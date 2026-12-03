@@ -1,5 +1,6 @@
-package esprit.meteo.alertes;
+package esprit.meteo.alertes.repository;
 
+import esprit.meteo.alertes.entity.Alerte;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
