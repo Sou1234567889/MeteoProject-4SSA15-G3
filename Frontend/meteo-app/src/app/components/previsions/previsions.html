@@ -1,1 +1,1184 @@
-<p>previsions works!</p>
+<div class="page"
+     [attr.inert]="modalOuvert() || modalSuppression() ? '' : null">
+
+  <!-- En-tête -->
+
+  <div class="page-header">
+
+    <div>
+
+      <span class="category">
+        ANTICIPER LES CONDITIONS MÉTÉOROLOGIQUES
+      </span>
+
+      <h1>Prévisions météorologiques</h1>
+
+      <p>
+        Consultez et gérez les prévisions de vos villes.
+      </p>
+
+    </div>
+
+    <button
+      class="primary"
+      type="button"
+      [disabled]="chargement() ||
+                  chargementVilles() ||
+                  villes().length === 0"
+      (click)="ouvrirAjout()">
+
+      + Ajouter une prévision
+
+    </button>
+
+  </div>
+
+  <!-- Statistiques -->
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+
+      <p>Nombre de prévisions</p>
+
+      <h2>{{ total() }}</h2>
+
+      <span>Prévisions affichées</span>
+
+    </div>
+
+    <div class="stat-card">
+
+      <p>Température maximale</p>
+
+      <h2 class="hot">{{ temperatureMax() }}</h2>
+
+      <span>Maximum prévu</span>
+
+    </div>
+
+    <div class="stat-card">
+
+      <p>Température minimale</p>
+
+      <h2 class="cold">{{ temperatureMin() }}</h2>
+
+      <span>Minimum prévu</span>
+
+    </div>
+
+    <div class="stat-card">
+
+      <p>Probabilité de pluie</p>
+
+      <h2>{{ pluieMoyenne() }}</h2>
+
+      <span>Moyenne des prévisions</span>
+
+    </div>
+
+  </div>
+
+  <!-- Messages -->
+
+  @if (message()) {
+
+    <div class="success" role="status">
+
+      {{ message() }}
+
+      <button
+        class="close"
+        type="button"
+        aria-label="Fermer le message"
+        (click)="message.set('')">
+
+        &times;
+
+      </button>
+
+    </div>
+
+  }
+
+  @if (erreur()) {
+
+    <div class="error" role="alert">
+
+      {{ erreur() }}
+
+    </div>
+
+  }
+
+  @if (erreurVilles()) {
+
+    <div class="error" role="alert">
+
+      {{ erreurVilles() }}
+
+    </div>
+
+  }
+
+  <!-- Recherche automatique -->
+
+  <section class="card">
+
+    <div class="card-header">
+
+      <div>
+
+        <h2>Rechercher des prévisions</h2>
+
+        <p>
+          Sélectionnez une ville ou une date
+          pour filtrer automatiquement les prévisions.
+        </p>
+
+      </div>
+
+    </div>
+
+    <div class="search">
+
+      <!-- Sélection de ville -->
+
+      <div class="form-group">
+
+        <label for="rechercheVille">
+
+          Sélectionner une ville
+
+        </label>
+
+        <select
+          id="rechercheVille"
+          [ngModel]="rechercheVille()"
+          (ngModelChange)="changerVille($event)"
+          [disabled]="chargementVilles() ||
+                      !!erreurVilles()">
+
+          <option value="">
+
+            Toutes les villes
+
+          </option>
+
+          @for (v of villes(); track v.id) {
+
+            <option [value]="v.id">
+
+              {{ v.nom }}
+
+            </option>
+
+          }
+
+        </select>
+
+      </div>
+
+      <!-- Sélection de date -->
+
+      <div class="form-group">
+
+        <label for="rechercheDate">
+
+          Date de prévision
+
+        </label>
+
+        <div class="date-filter">
+
+          <input
+            id="rechercheDate"
+            type="date"
+            [ngModel]="rechercheDate()"
+            (ngModelChange)="changerDate($event)">
+
+          @if (rechercheDate()) {
+
+            <button
+              type="button"
+              class="clear-date"
+              title="Afficher toutes les dates"
+              aria-label="Effacer le filtre date"
+              (click)="effacerDate()">
+
+              &times;
+
+            </button>
+
+          }
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Informations de la ville -->
+
+    @if (rechercheVille() || rechercheDate()) {
+
+      <div class="selected-filter">
+
+        <div>
+
+          Ville :
+
+          <strong>
+
+            {{ rechercheVille()
+              ? nomVille(rechercheVille())
+              : 'Toutes les villes' }}
+
+          </strong>
+
+        </div>
+
+        @if (rechercheVille()) {
+
+          <div>
+
+            Région :
+
+            <strong>
+
+              {{ nomRegion(rechercheVille()) }}
+
+            </strong>
+
+          </div>
+
+        }
+
+        <div>
+
+          Date :
+
+          <strong>
+
+            {{ rechercheDate()
+              ? formatDate(rechercheDate())
+              : 'Toutes les dates' }}
+
+          </strong>
+
+        </div>
+
+      </div>
+
+    }
+
+  </section>
+
+  @if (chargement()) {
+
+    <div class="card loading">
+
+      <div class="spinner"></div>
+
+      <p>Chargement des prévisions...</p>
+
+    </div>
+
+  } @else {
+
+    <!-- Cartes météorologiques -->
+
+    <section class="card">
+
+      <div class="card-header">
+
+        <div>
+
+          <h2>Aperçu des prévisions</h2>
+
+          <p>Conditions météorologiques prévues.</p>
+
+        </div>
+
+      </div>
+
+      @if (previsions().length) {
+
+        <div class="forecast-grid">
+
+          @for (p of previsions(); track p.id) {
+
+            <div class="forecast-card">
+
+              <span class="city">
+
+                {{ nomVille(p.idVille) }}
+
+              </span>
+
+              <strong>
+
+                {{ formatDate(p.date) }}
+
+              </strong>
+
+              <img
+                [src]="imageCondition(p.condition)"
+                [alt]="formatCondition(p.condition)">
+
+              <div class="forecast-temperature">
+
+                <span class="hot">
+
+                  {{ p.tempMax }}°
+
+                </span>
+
+                <span class="cold">
+
+                  {{ p.tempMin }}°
+
+                </span>
+
+              </div>
+
+              <p>
+
+                {{ formatCondition(p.condition) }}
+
+              </p>
+
+              <div class="rain">
+
+                Pluie : {{ p.probabilitePluie }} %
+
+              </div>
+
+            </div>
+
+          }
+
+        </div>
+
+      } @else {
+
+        <div class="empty-forecast">
+
+          <img
+            src="images/weather/nuageux.png"
+            alt="">
+
+          @if (erreur()) {
+
+            <h3>Prévisions indisponibles</h3>
+
+            <p>{{ erreur() }}</p>
+
+          } @else {
+
+            <h3>Aucune prévision disponible</h3>
+
+            <p>
+
+              Aucune prévision ne correspond
+              aux filtres sélectionnés.
+
+            </p>
+
+            <button
+              type="button"
+              class="primary"
+              [disabled]="chargementVilles() ||
+                          villes().length === 0"
+              (click)="ouvrirAjout()">
+
+              + Ajouter une prévision
+
+            </button>
+
+          }
+
+        </div>
+
+      }
+
+    </section>
+
+    <!-- Graphique dynamique -->
+
+    <section class="card">
+
+      <div class="card-header">
+
+        <div>
+
+          <h2>Évolution des températures</h2>
+
+          <p>
+
+            Comparaison des températures prévues.
+
+          </p>
+
+        </div>
+
+        <div class="legend">
+
+          <span>
+
+            <i class="legend-max"></i>
+
+            Maximum
+
+          </span>
+
+          <span>
+
+            <i class="legend-min"></i>
+
+            Minimum
+
+          </span>
+
+        </div>
+
+      </div>
+
+      @if (graphique().length) {
+
+        <p>
+
+          {{ nomVille(graphique()[0].idVille) }}
+
+          — jusqu'à 14 prévisions
+
+        </p>
+
+        <div class="chart">
+
+          @for (p of graphique(); track p.id) {
+
+            <div class="chart-column">
+
+              <div class="bars">
+
+                <div class="bar-group">
+
+                  <span class="hot">
+
+                    {{ p.tempMax }}°
+
+                  </span>
+
+                  <div
+                    class="bar bar-max"
+                    [style.height.px]="hauteurBarre(p.tempMax)">
+
+                  </div>
+
+                </div>
+
+                <div class="bar-group">
+
+                  <span class="cold">
+
+                    {{ p.tempMin }}°
+
+                  </span>
+
+                  <div
+                    class="bar bar-min"
+                    [style.height.px]="hauteurBarre(p.tempMin)">
+
+                  </div>
+
+                </div>
+
+              </div>
+
+              <span class="chart-date">
+
+                {{ formatDate(p.date).slice(0, 5) }}
+
+              </span>
+
+            </div>
+
+          }
+
+        </div>
+
+      } @else {
+
+        <p class="empty">
+
+          Sélectionnez une ville disposant
+          de prévisions pour afficher son graphique.
+
+        </p>
+
+      }
+
+    </section>
+
+    <!-- Tableau des prévisions -->
+
+    <section class="card">
+
+      <div class="card-header">
+
+        <div>
+
+          <h2>Liste des prévisions</h2>
+
+          <p>
+
+            Gestion des prévisions enregistrées.
+
+          </p>
+
+        </div>
+
+        <span class="result-count">
+
+          {{ total() }} prévision(s)
+
+        </span>
+
+      </div>
+
+      <div class="table-container">
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th>Ville</th>
+              <th>Date</th>
+              <th>Condition</th>
+              <th>Temp. min.</th>
+              <th>Temp. max.</th>
+              <th>Pluie</th>
+              <th>Actions</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (p of previsions(); track p.id) {
+
+              <tr>
+
+                <td>
+
+                  <div class="city-cell">
+
+                    <strong>
+
+                      {{ nomVille(p.idVille) }}
+
+                    </strong>
+
+                    <small>
+
+                      Région : {{ nomRegion(p.idVille) }}
+
+                    </small>
+
+                  </div>
+
+                </td>
+
+                <td>
+
+                  {{ formatDate(p.date) }}
+
+                </td>
+
+                <td>
+
+                  <div class="weather-condition">
+
+                    <img
+                      [src]="imageCondition(p.condition)"
+                      alt="">
+
+                    {{ formatCondition(p.condition) }}
+
+                  </div>
+
+                </td>
+
+                <td class="cold">
+
+                  {{ p.tempMin }}°C
+
+                </td>
+
+                <td class="hot">
+
+                  {{ p.tempMax }}°C
+
+                </td>
+
+                <td>
+
+                  <div class="rain-value">
+
+                    {{ p.probabilitePluie }} %
+
+                    <div class="progress">
+
+                      <div
+                        [style.width.%]="p.probabilitePluie">
+
+                      </div>
+
+                    </div>
+
+                  </div>
+
+                </td>
+
+                <td>
+
+                  <div class="actions">
+
+                    <button
+                      type="button"
+                      class="edit"
+                      [disabled]="chargementVilles() ||
+                                  !!erreurVilles()"
+                      (click)="modifier(p)">
+
+                      Modifier
+
+                    </button>
+
+                    <button
+                      type="button"
+                      class="delete"
+                      (click)="ouvrirSuppression(p)">
+
+                      Supprimer
+
+                    </button>
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+
+                <td colspan="7" class="empty">
+
+                  Aucune prévision trouvée.
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <div class="table-footer">
+
+        <span>
+
+          Total : {{ total() }} prévision(s)
+
+        </span>
+
+        <span>
+
+          Sources : Microservices Météo et Localisation
+
+        </span>
+
+      </div>
+
+    </section>
+
+  }
+
+</div>
+
+<!-- Popup Ajouter / Modifier -->
+
+@if (modalOuvert()) {
+
+  <div
+    class="modal-overlay"
+    (click)="fermerModal()">
+
+    <div
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+
+        <div>
+
+          <h2 id="modal-title">
+
+            {{ idModification
+              ? 'Modifier la prévision'
+              : 'Ajouter une prévision' }}
+
+          </h2>
+
+          <p>
+
+            Renseignez les informations de prévision.
+
+          </p>
+
+        </div>
+
+        <button
+          class="close"
+          type="button"
+          aria-label="Fermer"
+          [disabled]="enCours()"
+          (click)="fermerModal()">
+
+          &times;
+
+        </button>
+
+      </div>
+
+      <form
+        #f="ngForm"
+        (ngSubmit)="f.valid && enregistrer()">
+
+        <div class="modal-body">
+
+          @if (erreurModal()) {
+
+            <div class="error" role="alert">
+
+              {{ erreurModal() }}
+
+            </div>
+
+          }
+
+          <!-- Aperçu dynamique -->
+
+          <div class="weather-preview">
+
+            <img
+              [src]="imageCondition(formulaire.condition)"
+              [alt]="formatCondition(formulaire.condition)">
+
+            <div>
+
+              <span>APERÇU DE LA PRÉVISION</span>
+
+              <h3>
+
+                {{ formulaire.idVille
+                  ? nomVille(formulaire.idVille)
+                  : 'Sélectionner une ville' }}
+
+              </h3>
+
+              <p>
+
+                {{ formatDate(formulaire.date) }}
+
+              </p>
+
+              <div class="preview-temperature">
+
+                <strong class="hot">
+
+                  {{ formulaire.tempMax }}°C
+
+                </strong>
+
+                <strong class="cold">
+
+                  {{ formulaire.tempMin }}°C
+
+                </strong>
+
+              </div>
+
+              <p>
+
+                {{ formatCondition(formulaire.condition) }}
+
+              </p>
+
+              <p>
+
+                Pluie : {{ formulaire.probabilitePluie }} %
+
+              </p>
+
+            </div>
+
+          </div>
+
+          <div class="form-grid">
+
+            <!-- Ville dynamique -->
+
+            <div class="form-group">
+
+              <label for="ville">
+
+                Ville *
+
+              </label>
+
+              <select
+                id="ville"
+                name="idVille"
+                [(ngModel)]="formulaire.idVille"
+                required>
+
+                <option value="" disabled>
+
+                  Sélectionner une ville
+
+                </option>
+
+                @if (
+                  formulaire.idVille &&
+                  !villeExiste(formulaire.idVille)
+                ) {
+
+                  <option
+                    [value]="formulaire.idVille"
+                    disabled>
+
+                    Ville {{ formulaire.idVille }} indisponible
+
+                  </option>
+
+                }
+
+                @for (v of villes(); track v.id) {
+
+                  <option [value]="v.id">
+
+                    {{ v.nom }}
+
+                  </option>
+
+                }
+
+              </select>
+
+              @if (villeExiste(formulaire.idVille)) {
+
+                <small class="region-label">
+
+                  Région :
+                  {{ nomRegion(formulaire.idVille) }}
+
+                </small>
+
+              }
+
+            </div>
+
+            <!-- Date -->
+
+            <div class="form-group">
+
+              <label for="date">
+
+                Date de prévision *
+
+              </label>
+
+              <input
+                id="date"
+                type="date"
+                name="date"
+                [(ngModel)]="formulaire.date"
+                required>
+
+            </div>
+
+            <!-- Température minimale -->
+
+            <div class="form-group">
+
+              <label for="tempMin">
+
+                Température minimale (°C) *
+
+              </label>
+
+              <input
+                id="tempMin"
+                type="number"
+                name="tempMin"
+                [(ngModel)]="formulaire.tempMin"
+                step="0.1"
+                required>
+
+            </div>
+
+            <!-- Température maximale -->
+
+            <div class="form-group">
+
+              <label for="tempMax">
+
+                Température maximale (°C) *
+
+              </label>
+
+              <input
+                id="tempMax"
+                type="number"
+                name="tempMax"
+                [(ngModel)]="formulaire.tempMax"
+                step="0.1"
+                required>
+
+            </div>
+
+            <!-- Condition météorologique -->
+
+            <div class="form-group">
+
+              <label for="condition">
+
+                Condition météorologique *
+
+              </label>
+
+              <select
+                id="condition"
+                name="condition"
+                [(ngModel)]="formulaire.condition"
+                required>
+
+                @for (c of conditions; track c) {
+
+                  <option [ngValue]="c">
+
+                    {{ formatCondition(c) }}
+
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+            <!-- Probabilité de pluie -->
+
+            <div class="form-group">
+
+              <label for="pluie">
+
+                Probabilité de pluie (%) *
+
+              </label>
+
+              <input
+                id="pluie"
+                type="number"
+                name="probabilitePluie"
+                [(ngModel)]="formulaire.probabilitePluie"
+                min="0"
+                max="100"
+                required>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+
+          <button
+            type="button"
+            class="secondary"
+            [disabled]="enCours()"
+            (click)="fermerModal()">
+
+            Annuler
+
+          </button>
+
+          <button
+            type="submit"
+            class="primary"
+            [disabled]="f.invalid ||
+                        enCours() ||
+                        !villeExiste(formulaire.idVille)">
+
+            {{ enCours()
+
+              ? 'Enregistrement...'
+
+              : idModification
+                ? 'Enregistrer'
+                : 'Ajouter' }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+}
+
+<!-- Popup Suppression -->
+
+@if (modalSuppression()) {
+
+  <div
+    class="modal-overlay"
+    (click)="fermerSuppression()">
+
+    <div
+      class="modal modal-small"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-title"
+      (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+
+        <h2 id="delete-title">
+
+          Confirmer la suppression
+
+        </h2>
+
+        <button
+          type="button"
+          class="close"
+          aria-label="Fermer"
+          [disabled]="enCours()"
+          (click)="fermerSuppression()">
+
+          &times;
+
+        </button>
+
+      </div>
+
+      <div class="modal-body">
+
+        @if (erreurModal()) {
+
+          <div class="error" role="alert">
+
+            {{ erreurModal() }}
+
+          </div>
+
+        }
+
+        @if (previsionASupprimer; as p) {
+
+          <div class="delete-preview">
+
+            <img
+              [src]="imageCondition(p.condition)"
+              alt="">
+
+            <div>
+
+              <strong>
+
+                {{ nomVille(p.idVille) }}
+
+              </strong>
+
+              <p>
+
+                {{ formatDate(p.date) }}
+
+              </p>
+
+              <p>
+
+                {{ p.tempMin }}°C / {{ p.tempMax }}°C
+
+              </p>
+
+            </div>
+
+          </div>
+
+        }
+
+        <p>
+
+          Voulez-vous vraiment supprimer cette prévision ?
+
+        </p>
+
+        <div class="error">
+
+          Cette action est irréversible.
+
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="secondary"
+          [disabled]="enCours()"
+          (click)="fermerSuppression()">
+
+          Annuler
+
+        </button>
+
+        <button
+          type="button"
+          class="danger"
+          [disabled]="enCours()"
+          (click)="confirmerSuppression()">
+
+          {{ enCours()
+            ? 'Suppression...'
+            : 'Supprimer' }}
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}

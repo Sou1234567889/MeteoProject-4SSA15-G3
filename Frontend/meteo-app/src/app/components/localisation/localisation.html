@@ -1,1 +1,939 @@
-<p>localisation works!</p>
+<div class="page"
+     [attr.inert]="modalOuvert() || modalSuppression() ? '' : null">
+
+  <!-- En-tête -->
+
+  <div class="page-header">
+    <div>
+      <span class="category">GESTION GÉOGRAPHIQUE</span>
+
+      <h1>Localisation</h1>
+
+      <p>
+        Gérez les pays, les régions et les villes
+        de la plateforme météorologique.
+      </p>
+    </div>
+  </div>
+
+  <!-- Statistiques -->
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <span>Nombre de pays</span>
+      <h2>{{ totalPays() }}</h2>
+      <p>Pays enregistrés</p>
+    </div>
+
+    <div class="stat-card">
+      <span>Nombre de régions</span>
+      <h2>{{ totalRegions() }}</h2>
+      <p>Régions enregistrées</p>
+    </div>
+
+    <div class="stat-card">
+      <span>Nombre de villes</span>
+      <h2>{{ totalVilles() }}</h2>
+      <p>Villes enregistrées</p>
+    </div>
+
+  </div>
+
+  <!-- Messages -->
+
+  @if (message()) {
+    <div class="message success" role="status">
+      {{ message() }}
+    </div>
+  }
+
+  @if (erreur()) {
+    <div class="message error" role="alert">
+      {{ erreur() }}
+    </div>
+  }
+
+  <!-- Gestion -->
+
+  <section class="management-card">
+
+    <!-- Onglets -->
+
+    <div class="tabs">
+
+      <button
+        type="button"
+        [class.active]="onglet() === 'pays'"
+        (click)="changerOnglet('pays')">
+        Pays
+        <span>{{ totalPays() }}</span>
+      </button>
+
+      <button
+        type="button"
+        [class.active]="onglet() === 'regions'"
+        (click)="changerOnglet('regions')">
+        Régions
+        <span>{{ totalRegions() }}</span>
+      </button>
+
+      <button
+        type="button"
+        [class.active]="onglet() === 'villes'"
+        (click)="changerOnglet('villes')">
+        Villes
+        <span>{{ totalVilles() }}</span>
+      </button>
+
+    </div>
+
+    <!-- Titre et ajout -->
+
+    <div class="section-header">
+
+      <div>
+
+        @if (onglet() === 'pays') {
+          <h2>Liste des pays</h2>
+          <p>Gestion des pays et des continents.</p>
+        }
+
+        @if (onglet() === 'regions') {
+          <h2>Liste des régions</h2>
+          <p>Gestion des régions par pays.</p>
+        }
+
+        @if (onglet() === 'villes') {
+          <h2>Liste des villes</h2>
+          <p>Gestion des villes et de leurs coordonnées.</p>
+        }
+
+      </div>
+
+      <button
+        class="btn-primary"
+        type="button"
+        [disabled]="chargement() || enCours()"
+        (click)="ouvrirAjout()">
+
+        @if (onglet() === 'pays') {
+          + Ajouter un pays
+        }
+
+        @if (onglet() === 'regions') {
+          + Ajouter une région
+        }
+
+        @if (onglet() === 'villes') {
+          + Ajouter une ville
+        }
+
+      </button>
+
+    </div>
+
+    <!-- Recherche et filtres -->
+
+    <div class="filters">
+
+      <div class="field search-field">
+        <label for="recherche">Recherche</label>
+
+        <input
+          id="recherche"
+          type="text"
+          placeholder="Rechercher par nom..."
+          [ngModel]="recherche()"
+          (ngModelChange)="recherche.set($event)">
+      </div>
+
+      <!-- Filtre pays -->
+
+      @if (onglet() === 'pays') {
+
+        <div class="field">
+
+          <label for="continent">Continent</label>
+
+          <select
+            id="continent"
+            [ngModel]="filtreContinent()"
+            (ngModelChange)="filtreContinent.set($event)">
+
+            <option value="">Tous les continents</option>
+
+            @for (c of continents; track c) {
+              <option [value]="c">{{ c }}</option>
+            }
+
+          </select>
+
+        </div>
+
+      }
+
+      <!-- Filtre régions -->
+
+      @if (onglet() === 'regions') {
+
+        <div class="field">
+
+          <label for="pays">Pays</label>
+
+          <select
+            id="pays"
+            [ngModel]="filtrePays()"
+            (ngModelChange)="filtrePays.set($event)">
+
+            <option [ngValue]="null">
+              Tous les pays
+            </option>
+
+            @for (p of pays(); track p.id) {
+              <option [ngValue]="p.id">
+                {{ p.nom }}
+              </option>
+            }
+
+          </select>
+
+        </div>
+
+      }
+
+      <!-- Filtre villes -->
+
+      @if (onglet() === 'villes') {
+
+        <div class="field">
+
+          <label for="region">Région</label>
+
+          <select
+            id="region"
+            [ngModel]="filtreRegion()"
+            (ngModelChange)="filtreRegion.set($event)">
+
+            <option [ngValue]="null">
+              Toutes les régions
+            </option>
+
+            @for (r of regions(); track r.id) {
+              <option [ngValue]="r.id">
+                {{ r.nom }}
+              </option>
+            }
+
+          </select>
+
+        </div>
+
+      }
+
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="toutAfficher()">
+
+        Tout afficher
+
+      </button>
+
+    </div>
+
+    @if (chargement()) {
+
+      <div class="empty-state">
+        Chargement des données...
+      </div>
+
+    } @else {
+
+      <!-- TABLEAU PAYS -->
+
+      @if (onglet() === 'pays') {
+
+        <div class="table-wrapper">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nom du pays</th>
+                <th>Code</th>
+                <th>Continent</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (p of paysFiltres(); track p.id) {
+
+                <tr>
+
+                  <td>#{{ p.id }}</td>
+
+                  <td class="name-cell">
+                    {{ p.nom }}
+                  </td>
+
+                  <td>
+                    <span class="tag">
+                      {{ p.code }}
+                    </span>
+                  </td>
+
+                  <td>{{ p.continent }}</td>
+
+                  <td>
+
+                    <div class="actions">
+
+                      <button
+                        class="btn-edit"
+                        type="button"
+                        (click)="modifierPays(p)">
+                        Modifier
+                      </button>
+
+                      <button
+                        class="btn-delete"
+                        type="button"
+                        (click)="demanderSuppression(p.id, p.nom)">
+                        Supprimer
+                      </button>
+
+                    </div>
+
+                  </td>
+
+                </tr>
+
+              } @empty {
+
+                <tr>
+                  <td colspan="5" class="empty-state">
+                    Aucun pays trouvé.
+                  </td>
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <div class="table-footer">
+          {{ paysFiltres().length }} pays affiché(s)
+        </div>
+
+      }
+
+      <!-- TABLEAU REGIONS -->
+
+      @if (onglet() === 'regions') {
+
+        <div class="table-wrapper">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nom de la région</th>
+                <th>Pays</th>
+                <th>Nombre de villes</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (r of regionsFiltrees(); track r.id) {
+
+                <tr>
+
+                  <td>#{{ r.id }}</td>
+
+                  <td class="name-cell">
+                    {{ r.nom }}
+                  </td>
+
+                  <td>{{ r.paysNom }}</td>
+
+                  <td>
+
+                    <span class="tag">
+                      {{ nombreVillesRegion(r.id) }}
+                    </span>
+
+                  </td>
+
+                  <td>
+
+                    <div class="actions">
+
+                      <button
+                        class="btn-edit"
+                        type="button"
+                        (click)="modifierRegion(r)">
+                        Modifier
+                      </button>
+
+                      <button
+                        class="btn-delete"
+                        type="button"
+                        (click)="demanderSuppression(r.id, r.nom)">
+                        Supprimer
+                      </button>
+
+                    </div>
+
+                  </td>
+
+                </tr>
+
+              } @empty {
+
+                <tr>
+                  <td colspan="5" class="empty-state">
+                    Aucune région trouvée.
+                  </td>
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <div class="table-footer">
+          {{ regionsFiltrees().length }} région(s) affichée(s)
+        </div>
+
+      }
+
+      <!-- TABLEAU VILLES -->
+
+      @if (onglet() === 'villes') {
+
+        <div class="table-wrapper">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nom de la ville</th>
+                <th>Région</th>
+                <th>Pays</th>
+                <th>Latitude</th>
+                <th>Longitude</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (v of villesFiltrees(); track v.id) {
+
+                <tr>
+
+                  <td>#{{ v.id }}</td>
+
+                  <td class="name-cell">
+                    {{ v.nom }}
+                  </td>
+
+                  <td>
+                    <span class="tag">
+                      {{ v.regionNom }}
+                    </span>
+                  </td>
+
+                  <td>{{ nomPays(v.regionId) }}</td>
+
+                  <td>{{ v.latitude }}°</td>
+
+                  <td>{{ v.longitude }}°</td>
+
+                  <td>
+
+                    <div class="actions">
+
+                      <button
+                        class="btn-edit"
+                        type="button"
+                        (click)="modifierVille(v)">
+                        Modifier
+                      </button>
+
+                      <button
+                        class="btn-delete"
+                        type="button"
+                        (click)="demanderSuppression(v.id, v.nom)">
+                        Supprimer
+                      </button>
+
+                    </div>
+
+                  </td>
+
+                </tr>
+
+              } @empty {
+
+                <tr>
+                  <td colspan="7" class="empty-state">
+                    Aucune ville trouvée.
+                  </td>
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <div class="table-footer">
+          {{ villesFiltrees().length }} ville(s) affichée(s)
+        </div>
+
+      }
+
+    }
+
+  </section>
+
+  <div class="source">
+    Source : Microservice Localisation — PostgreSQL
+  </div>
+
+</div>
+
+<!-- POPUP AJOUT ET MODIFICATION -->
+
+@if (modalOuvert()) {
+
+  <div class="modal-overlay"
+       (click)="fermerModal()">
+
+    <section
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+
+        <div>
+
+          <span class="category">
+            GESTION GÉOGRAPHIQUE
+          </span>
+
+          <h2 id="modal-title">
+
+            {{ idModification !== null
+              ? 'Modifier'
+              : 'Ajouter' }}
+
+            @if (onglet() === 'pays') {
+              un pays
+            }
+
+            @if (onglet() === 'regions') {
+              une région
+            }
+
+            @if (onglet() === 'villes') {
+              une ville
+            }
+
+          </h2>
+
+          <p>Veuillez renseigner les informations.</p>
+
+        </div>
+
+        <button
+          class="close-button"
+          type="button"
+          aria-label="Fermer"
+          [disabled]="enCours()"
+          (click)="fermerModal()">
+
+          &times;
+
+        </button>
+
+      </div>
+
+      <form
+        #localisationForm="ngForm"
+        (ngSubmit)="enregistrer()">
+
+        <div class="modal-body">
+
+          @if (erreurModal()) {
+
+            <div class="message error" role="alert">
+              {{ erreurModal() }}
+            </div>
+
+          }
+
+          <!-- Nom -->
+
+          <div class="field">
+
+            <label for="nom">
+              Nom *
+            </label>
+
+            <input
+              id="nom"
+              type="text"
+              name="nom"
+              placeholder="Saisir le nom"
+              [(ngModel)]="formulaire.nom"
+              maxlength="100"
+              required>
+
+          </div>
+
+          <!-- Formulaire pays -->
+
+          @if (onglet() === 'pays') {
+
+            <div class="field">
+
+              <label for="code">
+                Code du pays *
+              </label>
+
+              <input
+                id="code"
+                type="text"
+                name="code"
+                placeholder="Exemple : TUN"
+                [(ngModel)]="formulaire.code"
+                pattern="[A-Za-z]{2,3}"
+                maxlength="3"
+                required>
+
+              <small>Code de 2 ou 3 lettres.</small>
+
+            </div>
+
+            <div class="field">
+
+              <label for="continentModal">
+                Continent *
+              </label>
+
+              <select
+                id="continentModal"
+                name="continent"
+                [(ngModel)]="formulaire.continent"
+                required>
+
+                @for (c of continents; track c) {
+
+                  <option [ngValue]="c">
+                    {{ c }}
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+          }
+
+          <!-- Formulaire région -->
+
+          @if (onglet() === 'regions') {
+
+            <div class="field">
+
+              <label for="paysModal">
+                Pays *
+              </label>
+
+              <select
+                id="paysModal"
+                name="paysId"
+                [(ngModel)]="formulaire.paysId"
+                required>
+
+                <option [ngValue]="null" disabled>
+                  Sélectionner un pays
+                </option>
+
+                @for (p of pays(); track p.id) {
+
+                  <option [ngValue]="p.id">
+                    {{ p.nom }}
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+          }
+
+          <!-- Formulaire ville -->
+
+          @if (onglet() === 'villes') {
+
+            <div class="field">
+
+              <label for="regionModal">
+                Région *
+              </label>
+
+              <select
+                id="regionModal"
+                name="regionId"
+                [(ngModel)]="formulaire.regionId"
+                required>
+
+                <option [ngValue]="null" disabled>
+                  Sélectionner une région
+                </option>
+
+                @for (r of regions(); track r.id) {
+
+                  <option [ngValue]="r.id">
+                    {{ r.nom }} — {{ r.paysNom }}
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+            <div class="form-grid">
+
+              <div class="field">
+
+                <label for="latitude">
+                  Latitude *
+                </label>
+
+                <input
+                  id="latitude"
+                  type="number"
+                  name="latitude"
+                  placeholder="36.8065"
+                  [(ngModel)]="formulaire.latitude"
+                  min="-90"
+                  max="90"
+                  step="any"
+                  required>
+
+                <small>Entre -90 et 90.</small>
+
+              </div>
+
+              <div class="field">
+
+                <label for="longitude">
+                  Longitude *
+                </label>
+
+                <input
+                  id="longitude"
+                  type="number"
+                  name="longitude"
+                  placeholder="10.1815"
+                  [(ngModel)]="formulaire.longitude"
+                  min="-180"
+                  max="180"
+                  step="any"
+                  required>
+
+                <small>Entre -180 et 180.</small>
+
+              </div>
+
+            </div>
+
+            @if (formulaire.regionId !== null) {
+
+              <div class="info-box">
+
+                <span>Pays correspondant</span>
+
+                <strong>
+                  {{ nomPays(formulaire.regionId) }}
+                </strong>
+
+              </div>
+
+            }
+
+          }
+
+        </div>
+
+        <div class="modal-footer">
+
+          <button
+            type="button"
+            class="btn-secondary"
+            [disabled]="enCours()"
+            (click)="fermerModal()">
+
+            Annuler
+
+          </button>
+
+          <button
+            type="submit"
+            class="btn-primary"
+            [disabled]="localisationForm.invalid || enCours()">
+
+            @if (enCours()) {
+
+              Enregistrement...
+
+            } @else {
+
+              {{ idModification !== null
+                ? 'Enregistrer'
+                : 'Ajouter' }}
+
+            }
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+
+  </div>
+
+}
+
+<!-- POPUP SUPPRESSION -->
+
+@if (modalSuppression()) {
+
+  <div class="modal-overlay"
+       (click)="annulerSuppression()">
+
+    <section
+      class="modal delete-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-title"
+      (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+
+        <div>
+
+          <h2 id="delete-title">
+            Confirmer la suppression
+          </h2>
+
+          <p>Cette action est irréversible.</p>
+
+        </div>
+
+        <button
+          type="button"
+          class="close-button"
+          aria-label="Fermer"
+          [disabled]="enCours()"
+          (click)="annulerSuppression()">
+
+          &times;
+
+        </button>
+
+      </div>
+
+      <div class="modal-body">
+
+        <p class="delete-description">
+
+          Voulez-vous vraiment supprimer
+          <strong>{{ nomSuppression }}</strong> ?
+
+        </p>
+
+        <div class="warning-box">
+
+          @if (onglet() === 'pays') {
+            Vérifiez que ce pays ne contient aucune région.
+          }
+
+          @if (onglet() === 'regions') {
+            Vérifiez que cette région ne contient aucune ville.
+          }
+
+          @if (onglet() === 'villes') {
+            Cette ville peut être utilisée par les autres
+            microservices de la plateforme.
+          }
+
+        </div>
+
+        @if (erreurModal()) {
+
+          <div class="message error" role="alert">
+            {{ erreurModal() }}
+          </div>
+
+        }
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          class="btn-secondary"
+          type="button"
+          [disabled]="enCours()"
+          (click)="annulerSuppression()">
+
+          Annuler
+
+        </button>
+
+        <button
+          class="btn-danger"
+          type="button"
+          [disabled]="enCours()"
+          (click)="confirmerSuppression()">
+
+          {{ enCours() ? 'Suppression...' : 'Supprimer' }}
+
+        </button>
+
+      </div>
+
+    </section>
+
+  </div>
+
+}

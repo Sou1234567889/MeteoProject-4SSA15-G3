@@ -1,1 +1,251 @@
-<p>dashboard works!</p>
+<div class="dashboard">
+
+  <div class="page-header">
+
+    <div>
+      <h1>Tableau de bord</h1>
+      <p>Bienvenue sur votre espace météorologique.</p>
+    </div>
+
+    <button (click)="chargerDashboard()"
+            [disabled]="chargement()">
+      Actualiser
+    </button>
+
+  </div>
+
+  @if (chargement()) {
+
+    <div class="loading">
+      Chargement des données météorologiques...
+    </div>
+
+  } @else if (erreur()) {
+
+    <div class="error">
+      {{ erreur() }}
+    </div>
+
+    <button (click)="chargerDashboard()">
+      Réessayer
+    </button>
+
+  } @else {
+
+    @if (meteo(); as data) {
+
+      <!-- Météo actuelle -->
+
+      <section class="weather-card">
+
+        <div>
+
+          <h2>Ville {{ data.idVille }}</h2>
+
+          <div class="temperature">
+            {{ data.temperature }}°C
+          </div>
+
+          <h3>{{ formatCondition(data.condition) }}</h3>
+
+          <p>Données du microservice Météo</p>
+
+        </div>
+
+        <a routerLink="/localisation"
+           class="change-city">
+          Rechercher une ville
+        </a>
+
+      </section>
+
+      <!-- Indicateurs -->
+
+      <div class="indicators">
+
+        <div class="indicator-card">
+          <p>Humidité</p>
+          <h2>{{ data.humidite }} %</h2>
+          <span>Humidité de l'air</span>
+        </div>
+
+        <div class="indicator-card">
+          <p>Vitesse du vent</p>
+          <h2>{{ data.vitesseVent }} km/h</h2>
+          <span>Conditions du vent</span>
+        </div>
+
+        <div class="indicator-card">
+          <p>Qualité de l'air</p>
+          <h2>{{ data.qualiteAir }} AQI</h2>
+          <span>Indice de qualité de l'air</span>
+        </div>
+
+        <div class="indicator-card">
+          <p>Indice UV</p>
+          <h2>{{ data.uvIndex }}</h2>
+          <span>Rayonnement ultraviolet</span>
+        </div>
+
+      </div>
+
+    } @else {
+
+      <div class="empty">
+        Aucune donnée météo disponible pour cette ville.
+      </div>
+
+    }
+
+    <!-- Graphique -->
+
+    <section class="section-card">
+
+      <div class="section-header">
+
+        <div>
+          <h2>Évolution des températures</h2>
+          <p>Températures maximales prévues</p>
+        </div>
+
+        <a routerLink="/previsions">
+          Voir les prévisions
+        </a>
+
+      </div>
+
+      @if (previsions().length > 0) {
+
+        <div class="chart">
+
+          @for (jour of previsions(); track $index) {
+
+            <div class="chart-item">
+
+              <div class="bar-area">
+
+                <strong>{{ jour.tempMax }}°C</strong>
+
+                <div class="bar"
+                     [style.height.px]="hauteurBarre(jour.tempMax)">
+                </div>
+
+              </div>
+
+              <span>
+                {{ jour.date | date:'dd/MM' }}
+              </span>
+
+            </div>
+
+          }
+
+        </div>
+
+      } @else {
+
+        <p class="empty">Aucune prévision disponible.</p>
+
+      }
+
+    </section>
+
+    <!-- Prévisions -->
+
+    <section class="section-card">
+
+      <div class="section-header">
+        <h2>Prévisions météorologiques</h2>
+      </div>
+
+      <div class="forecast-grid">
+
+        @for (jour of previsions(); track $index) {
+
+          <div class="forecast-card">
+
+            <h3>{{ jour.date | date:'dd/MM/yyyy' }}</h3>
+
+            <strong>{{ jour.tempMax }}°C</strong>
+
+            <p>Min : {{ jour.tempMin }}°C</p>
+
+            <p>{{ formatCondition(jour.condition) }}</p>
+
+            <p>Pluie : {{ jour.probabilitePluie }} %</p>
+
+          </div>
+
+        } @empty {
+
+          <p>Aucune prévision disponible.</p>
+
+        }
+
+      </div>
+
+    </section>
+
+  }
+
+  <!-- Alertes -->
+
+  <section class="section-card">
+
+    <div class="section-header">
+
+      <h2>Alertes météorologiques</h2>
+
+      <a routerLink="/alertes">Voir les alertes</a>
+
+    </div>
+
+    <p class="empty">
+      Microservice Alertes non connecté au Dashboard.
+    </p>
+
+  </section>
+
+  <!-- Accès rapide -->
+
+  <section class="section-card">
+
+    <h2>Accès rapide</h2>
+
+    <div class="quick-grid">
+
+      <a routerLink="/localisation">
+        <h3>Localisation</h3>
+        <p>Rechercher une ville</p>
+      </a>
+
+      <a routerLink="/historique">
+        <h3>Historique</h3>
+        <p>Consulter les anciennes données</p>
+      </a>
+
+      <a routerLink="/statistiques">
+        <h3>Statistiques</h3>
+        <p>Analyser les données météo</p>
+      </a>
+
+      <a routerLink="/abonnements">
+        <h3>Abonnements</h3>
+        <p>Gérer mes abonnements</p>
+      </a>
+
+      <a routerLink="/preferences">
+        <h3>Préférences</h3>
+        <p>Personnaliser mon espace</p>
+      </a>
+
+      <a routerLink="/notifications">
+        <h3>Notifications</h3>
+        <p>Consulter mes notifications</p>
+      </a>
+
+    </div>
+
+  </section>
+
+</div>
