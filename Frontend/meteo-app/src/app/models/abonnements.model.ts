@@ -3,7 +3,7 @@
   PLUIE = 'PLUIE',
   VENT = 'VENT',
   ORAGE = 'ORAGE',
-  NEIGE = 'NEIGE'
+  FROID = 'FROID'
 }
 
 export enum StatutAbonnement {
@@ -13,10 +13,24 @@ export enum StatutAbonnement {
 }
 
 export interface AbonnementAlerte {
-  id?: string;
-  idUtilisateur: string;
-  idVille: string;
+  id?: number;
+  idUtilisateur: number;
+  idVille: number;
   categorie: CategorieAbonnement;
   statut: StatutAbonnement;
   dateCreation: string;
+}
+
+export interface AbonnementRequest {
+  idUtilisateur: number;
+  idVille: number;
+  categorie: CategorieAbonnement;
+}
+
+/** Instance d'un service telle que renvoyee par Eureka (GET /eureka/apps). */
+export interface EurekaInstance {
+  app: string;
+  status: string;
+  hostName: string;
+  port: number;
 }

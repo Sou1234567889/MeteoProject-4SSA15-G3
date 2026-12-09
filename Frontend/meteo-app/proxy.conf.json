@@ -3,5 +3,10 @@
     "target": "http://localhost:8085",
     "secure": false,
     "changeOrigin": true
+  },
+  "/eureka/**": {
+    "target": "http://localhost:8761",
+    "secure": false,
+    "changeOrigin": true
   }
 }

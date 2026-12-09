@@ -1,1 +1,101 @@
-<p>abonnements works!</p>
+<section class="page">
+
+  <header class="page-header">
+    <div>
+      <h1>Abonnements aux alertes</h1>
+      <p>Souscrire aux alertes par ville et catégorie ; activer, suspendre ou annuler.</p>
+    </div>
+    <button class="btn" (click)="testerConnexion()">Tester la connexion</button>
+  </header>
+
+  <!-- ===================== TEST DE CONNEXION ===================== -->
+  <div class="tests">
+    <div class="test" [class]="'test ' + testEureka().etat">
+      <span class="pastille"></span>
+      <div>
+        <h3>Microservice ↔ Eureka</h3>
+        <p>{{ testEureka().message }}</p>
+        @if (testEureka().duree !== undefined) { <small>{{ testEureka().duree }} ms</small> }
+      </div>
+    </div>
+
+    <div class="test" [class]="'test ' + testGateway().etat">
+      <span class="pastille"></span>
+      <div>
+        <h3>Front → API Gateway → Microservice</h3>
+        <p>{{ testGateway().message }}</p>
+        @if (testGateway().duree !== undefined) { <small>{{ testGateway().duree }} ms</small> }
+      </div>
+    </div>
+  </div>
+
+  @if (instances().length) {
+    <div class="card">
+      <h2>Services enregistrés dans Eureka</h2>
+      <table>
+        <thead><tr><th>Application</th><th>Adresse</th><th>Statut</th></tr></thead>
+        <tbody>
+          @for (i of instances(); track i.app + i.port) {
+            <tr [class.moi]="i.app === 'ABONNEMENT'">
+              <td>{{ i.app }}</td>
+              <td>{{ i.hostName }}:{{ i.port }}</td>
+              <td><span class="badge" [class]="'badge ' + i.status">{{ i.status }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- ===================== NOUVEL ABONNEMENT ===================== -->
+  <div class="card">
+    <h2>Nouvel abonnement</h2>
+    <form class="form" (ngSubmit)="creer()">
+      <label>Id utilisateur
+        <input type="number" min="1" name="idUtilisateur" [(ngModel)]="form.idUtilisateur" required>
+      </label>
+      <label>Id ville
+        <input type="number" min="1" name="idVille" [(ngModel)]="form.idVille" required>
+      </label>
+      <label>Catégorie
+        <select name="categorie" [(ngModel)]="form.categorie">
+          @for (c of categories; track c) { <option [value]="c">{{ c }}</option> }
+        </select>
+      </label>
+      <button class="btn" type="submit">S'abonner</button>
+    </form>
+    @if (erreur()) { <p class="msg-erreur">{{ erreur() }}</p> }
+  </div>
+
+  <!-- ===================== LISTE ===================== -->
+  <div class="card">
+    <h2>Mes abonnements ({{ abonnements().length }})</h2>
+    @if (abonnements().length === 0) {
+      <p class="vide">Aucun abonnement pour le moment.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr><th>#</th><th>Utilisateur</th><th>Ville</th><th>Catégorie</th><th>Statut</th><th>Créé le</th><th></th></tr>
+        </thead>
+        <tbody>
+          @for (a of abonnements(); track a.id) {
+            <tr>
+              <td>{{ a.id }}</td>
+              <td>{{ a.idUtilisateur }}</td>
+              <td>{{ a.idVille }}</td>
+              <td>{{ a.categorie }}</td>
+              <td>
+                <select [ngModel]="a.statut" (ngModelChange)="changerStatut(a, $event)">
+                  @for (s of statuts; track s) { <option [value]="s">{{ s }}</option> }
+                </select>
+              </td>
+              <td>{{ a.dateCreation | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td><button class="btn-suppr" (click)="supprimer(a)">Supprimer</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+</section>
