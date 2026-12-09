@@ -4,42 +4,61 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
+/**
+ * Souscription d'un utilisateur aux alertes d'une categorie pour une ville.
+ * idUtilisateur (service Acces) et idVille (service Localisation) sont de simples
+ * identifiants : pas de cle etrangere, chaque microservice possede sa propre base.
+ */
 @Entity
+@Table(name = "abonnement_alerte",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_abonnement_utilisateur_ville_categorie",
+                columnNames = {"id_utilisateur", "id_ville", "categorie"}))
 public class AbonnementAlerte {
-
-    public enum Categorie { CHALEUR, PLUIE, VENT, ORAGE, FROID }
-
-    public enum Statut { ACTIF, SUSPENDU, ANNULE }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(name = "id_utilisateur", nullable = false)
     private Long idUtilisateur;
 
-    @Column(nullable = false)
+    @Column(name = "id_ville", nullable = false)
     private Long idVille;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Categorie categorie;
+    private CategorieAbonnement categorie;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Statut statut = Statut.ACTIF;
+    private StatutAbonnement statut = StatutAbonnement.ACTIF;
 
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime dateCreation = LocalDateTime.now();
+    @Column(name = "date_creation", nullable = false, updatable = false)
+    private LocalDateTime dateCreation;
+
+    protected AbonnementAlerte() {
+        // requis par JPA
+    }
+
+    public AbonnementAlerte(Long idUtilisateur, Long idVille, CategorieAbonnement categorie) {
+        this.idUtilisateur = idUtilisateur;
+        this.idVille = idVille;
+        this.categorie = categorie;
+    }
+
+    @PrePersist
+    void onCreate() {
+        if (dateCreation == null) {
+            dateCreation = LocalDateTime.now();
+        }
+    }
 
     public Long getId() { return id; }
     public Long getIdUtilisateur() { return idUtilisateur; }
-    public void setIdUtilisateur(Long idUtilisateur) { this.idUtilisateur = idUtilisateur; }
     public Long getIdVille() { return idVille; }
-    public void setIdVille(Long idVille) { this.idVille = idVille; }
-    public Categorie getCategorie() { return categorie; }
-    public void setCategorie(Categorie categorie) { this.categorie = categorie; }
-    public Statut getStatut() { return statut; }
-    public void setStatut(Statut statut) { this.statut = statut; }
+    public CategorieAbonnement getCategorie() { return categorie; }
+    public StatutAbonnement getStatut() { return statut; }
+    public void setStatut(StatutAbonnement statut) { this.statut = statut; }
     public LocalDateTime getDateCreation() { return dateCreation; }
 }

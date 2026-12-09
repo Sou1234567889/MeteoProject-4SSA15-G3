@@ -136,6 +136,7 @@ export class Abonnements implements OnInit {
     if (e.status === 0 || e.status === 504) return 'API Gateway injoignable (http://localhost:8085)';
     if (e.status === 503) return 'Gateway OK, mais ABONNEMENT introuvable dans Eureka (503)';
     if (e.status === 404) return 'Route /api/abonnements absente de la Gateway (404)';
-    return `Erreur ${e.status} : ${e.error?.message ?? e.message}`;
+    // Le backend renvoie des Problem Details (RFC 7807) : { title, detail, errors? }
+    return `Erreur ${e.status} : ${e.error?.detail ?? e.error?.message ?? e.message}`;
   }
 }
