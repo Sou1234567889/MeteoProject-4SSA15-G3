@@ -1,77 +1,95 @@
 package tn.esprit.abonnement.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
-import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
-import tn.esprit.abonnement.entity.AbonnementAlerte;
-import tn.esprit.abonnement.repository.AbonnementRepository;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import tn.esprit.abonnement.dto.AbonnementRequest;
+import tn.esprit.abonnement.dto.AbonnementResponse;
+import tn.esprit.abonnement.dto.StatutRequest;
+import tn.esprit.abonnement.service.AbonnementService;
 
+import java.net.URI;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/abonnements")
+@Tag(name = "Abonnements", description = "Souscriptions aux alertes par ville et categorie")
 public class AbonnementController {
 
-    public record AbonnementRequest(@NotNull Long idUtilisateur,
-                                    @NotNull Long idVille,
-                                    @NotNull AbonnementAlerte.Categorie categorie) {}
+    private final AbonnementService abonnementService;
 
-    public record StatutRequest(@NotNull AbonnementAlerte.Statut statut) {}
-
-    private final AbonnementRepository repository;
-
-    public AbonnementController(AbonnementRepository repository) {
-        this.repository = repository;
+    public AbonnementController(AbonnementService abonnementService) {
+        this.abonnementService = abonnementService;
     }
 
-    // GET /api/abonnements -> 200
     @GetMapping
-    public List<AbonnementAlerte> getAll() {
-        return repository.findAll();
+    @Operation(summary = "Lister tous les abonnements")
+    @ApiResponse(responseCode = "200", description = "Liste des abonnements")
+    public List<AbonnementResponse> findAll() {
+        return abonnementService.findAll();
     }
 
-    // GET /api/abonnements/{id} -> 200, 404
     @GetMapping("/{id}")
-    public AbonnementAlerte getById(@PathVariable Long id) {
-        return find(id);
+    @Operation(summary = "Obtenir un abonnement par son id")
+    @ApiResponse(responseCode = "200", description = "Abonnement trouve")
+    @ApiResponse(responseCode = "404", description = "Abonnement introuvable",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+    public AbonnementResponse findById(@Parameter(description = "Id de l'abonnement", example = "1")
+                                       @PathVariable Long id) {
+        return abonnementService.findById(id);
     }
 
-    // GET /api/abonnements/utilisateurs/{idUtilisateur} -> 200
     @GetMapping("/utilisateurs/{idUtilisateur}")
-    public List<AbonnementAlerte> getByUtilisateur(@PathVariable Long idUtilisateur) {
-        return repository.findByIdUtilisateur(idUtilisateur);
+    @Operation(summary = "Lister les abonnements d'un utilisateur")
+    @ApiResponse(responseCode = "200", description = "Abonnements de l'utilisateur (liste vide si aucun)")
+    public List<AbonnementResponse> findByUtilisateur(@Parameter(description = "Id de l'utilisateur", example = "1")
+                                                      @PathVariable Long idUtilisateur) {
+        return abonnementService.findByUtilisateur(idUtilisateur);
     }
 
-    // POST /api/abonnements -> 201, 400
     @PostMapping
-    public ResponseEntity<AbonnementAlerte> create(@Valid @RequestBody AbonnementRequest req) {
-        AbonnementAlerte a = new AbonnementAlerte();
-        a.setIdUtilisateur(req.idUtilisateur());
-        a.setIdVille(req.idVille());
-        a.setCategorie(req.categorie());
-        return ResponseEntity.status(HttpStatus.CREATED).body(repository.save(a));
+    @Operation(summary = "Souscrire a une alerte")
+    @ApiResponse(responseCode = "201", description = "Abonnement cree")
+    @ApiResponse(responseCode = "400", description = "Donnees invalides",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "409", description = "Deja abonne a cette categorie pour cette ville",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+    public ResponseEntity<AbonnementResponse> create(@Valid @RequestBody AbonnementRequest request) {
+        AbonnementResponse created = abonnementService.create(request);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}").buildAndExpand(created.id()).toUri();
+        return ResponseEntity.created(location).body(created);
     }
 
-    // PUT /api/abonnements/{id}/statut -> 200, 400, 404
     @PutMapping("/{id}/statut")
-    public AbonnementAlerte updateStatut(@PathVariable Long id, @Valid @RequestBody StatutRequest req) {
-        AbonnementAlerte a = find(id);
-        a.setStatut(req.statut());
-        return repository.save(a);
+    @Operation(summary = "Activer, suspendre ou annuler un abonnement")
+    @ApiResponse(responseCode = "200", description = "Statut mis a jour")
+    @ApiResponse(responseCode = "400", description = "Statut invalide",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "Abonnement introuvable",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+    public AbonnementResponse updateStatut(@Parameter(description = "Id de l'abonnement", example = "1")
+                                           @PathVariable Long id,
+                                           @Valid @RequestBody StatutRequest request) {
+        return abonnementService.updateStatut(id, request.statut());
     }
 
-    // DELETE /api/abonnements/{id} -> 204, 404
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        repository.delete(find(id));
+    @Operation(summary = "Supprimer un abonnement")
+    @ApiResponse(responseCode = "204", description = "Abonnement supprime")
+    @ApiResponse(responseCode = "404", description = "Abonnement introuvable",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+    public ResponseEntity<Void> delete(@Parameter(description = "Id de l'abonnement", example = "1")
+                                       @PathVariable Long id) {
+        abonnementService.delete(id);
         return ResponseEntity.noContent().build();
-    }
-
-    private AbonnementAlerte find(Long id) {
-        return repository.findById(id).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Abonnement introuvable : " + id));
     }
 }
