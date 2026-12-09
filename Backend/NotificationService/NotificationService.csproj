@@ -21,14 +21,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Folder Include="Dtos\Modeles\" />
-	  <Folder Include="Dtos\Canaux\" />
 	  <Folder Include="Middleware\" />
 	  <Folder Include="Controllers\" />
-	  <Folder Include="Exceptions\" />
 	  <Folder Include="HealthChecks\" />
-	  <Folder Include="Services\" />
-	  <Folder Include="Repositories\" />
 	</ItemGroup>
 
 </Project>
