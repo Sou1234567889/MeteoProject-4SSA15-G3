@@ -1,12 +1,13 @@
-using System.Text.Json.Serialization;
 using Meteo.Notifications.Data;
 using Meteo.Notifications.HealthChecks;
+using Meteo.Notifications.Messaging;
 using Meteo.Notifications.Middleware;
 using Meteo.Notifications.Repositories;
 using Meteo.Notifications.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using Steeltoe.Discovery.Eureka;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,6 +31,14 @@ builder.Services.AddScoped<IModeleNotificationRepository, ModeleNotificationRepo
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<ICanalNotificationService, CanalNotificationService>();
 builder.Services.AddScoped<IModeleNotificationService, ModeleNotificationService>();
+
+
+// ---------------------------------------------------------------------------------------------
+// 2b. RabbitMQ consumer (asynchronous communication from Localisation)
+// ---------------------------------------------------------------------------------------------
+builder.Services.Configure<RabbitMqOptions>(builder.Configuration.GetSection(RabbitMqOptions.SectionName));
+builder.Services.AddScoped<NotificationIngestionService>();
+builder.Services.AddHostedService<VilleCreeeConsumer>();
 
 // ---------------------------------------------------------------------------------------------
 // 3. Controllers and JSON
