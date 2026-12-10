@@ -9,6 +9,7 @@ import tn.esprit.abonnement.entity.StatutAbonnement;
 import tn.esprit.abonnement.exception.ConflictException;
 import tn.esprit.abonnement.exception.ResourceNotFoundException;
 import tn.esprit.abonnement.mapper.AbonnementMapper;
+import tn.esprit.abonnement.producer.AbonnementProducer;
 import tn.esprit.abonnement.repository.AbonnementRepository;
 
 import java.util.List;
@@ -18,9 +19,12 @@ import java.util.List;
 public class AbonnementService {
 
     private final AbonnementRepository abonnementRepository;
+    private final AbonnementProducer abonnementProducer;
 
-    public AbonnementService(AbonnementRepository abonnementRepository) {
+    public AbonnementService(AbonnementRepository abonnementRepository,
+                             AbonnementProducer abonnementProducer) {
         this.abonnementRepository = abonnementRepository;
+        this.abonnementProducer = abonnementProducer;
     }
 
     @Transactional(readOnly = true)
@@ -47,7 +51,25 @@ public class AbonnementService {
                     + " est deja abonne aux alertes " + request.categorie()
                     + " de la ville " + request.idVille());
         }
-        return AbonnementMapper.toResponse(abonnementRepository.save(AbonnementMapper.toEntity(request)));
+        // 1. Sauvegarde en PostgreSQL
+        AbonnementAlerte saved = abonnementRepository.save(AbonnementMapper.toEntity(request));
+
+        // 2. Construction d'un message simple
+        String message = "Nouvel abonnement : utilisateur " + saved.getIdUtilisateur()
+                + ", ville " + saved.getIdVille() + ", categorie " + saved.getCategorie();
+
+        // 3. Publication asynchrone dans RabbitMQ
+        abonnementProducer.envoyerNotification(message);
+
+        // 4. Reponse REST habituelle
+        return AbonnementMapper.toResponse(saved);
+    }
+
+    /** Abonnes ACTIFS d'une ville : utilise par AlerteConsumer a la reception d'une alerte. */
+    @Transactional(readOnly = true)
+    public List<AbonnementResponse> findActifsParVille(Long idVille) {
+        return abonnementRepository.findByIdVilleAndStatut(idVille, StatutAbonnement.ACTIF).stream()
+                .map(AbonnementMapper::toResponse).toList();
     }
 
     public AbonnementResponse updateStatut(Long id, StatutAbonnement statut) {
