@@ -1,6 +1,7 @@
 package tn.esprit.localisation.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.localisation.dto.VilleRequest;
@@ -9,12 +10,14 @@ import tn.esprit.localisation.entity.Region;
 import tn.esprit.localisation.entity.Ville;
 import tn.esprit.localisation.exception.ConflictException;
 import tn.esprit.localisation.exception.ResourceNotFoundException;
+import tn.esprit.localisation.messaging.VilleEventPublisher;
 import tn.esprit.localisation.repository.IRegionRepository;
 import tn.esprit.localisation.repository.IVilleRepository;
 import tn.esprit.localisation.service.IVilleService;
 
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -22,6 +25,7 @@ public class VilleService implements IVilleService {
 
     private final IVilleRepository villeRepository;
     private final IRegionRepository regionRepository;
+    private final VilleEventPublisher villeEventPublisher;
 
     @Override
     public List<VilleResponse> findAll(Long regionId, String nom) {
@@ -55,7 +59,16 @@ public class VilleService implements IVilleService {
                 .latitude(request.latitude())
                 .longitude(request.longitude())
                 .build();
-        return toResponse(villeRepository.save(ville));
+        Ville saved = villeRepository.save(ville);
+
+        // The database write is the source of truth. A broker problem must not fail the HTTP request.
+        try {
+            villeEventPublisher.publishVilleCreee(saved);
+        } catch (Exception ex) {
+            log.error("Publication RabbitMQ impossible pour la ville {}", saved.getId(), ex);
+        }
+
+        return toResponse(saved);
     }
 
     @Override

@@ -139,6 +139,9 @@ namespace Meteo.Notifications.Migrations
                     b.Property<DateTime?>("DateEnvoi")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid?>("EventId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int>("IdUtilisateur")
                         .HasColumnType("int");
 
@@ -155,6 +158,10 @@ namespace Meteo.Notifications.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CanalNotificationId");
+
+                    b.HasIndex("EventId")
+                        .IsUnique()
+                        .HasFilter("[EventId] IS NOT NULL");
 
                     b.HasIndex("IdUtilisateur");
 

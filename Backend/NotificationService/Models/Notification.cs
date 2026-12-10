@@ -20,4 +20,7 @@ public class Notification
     public int CanalNotificationId { get; set; }
 
     public CanalNotification? CanalNotification { get; set; }
+
+    /// <summary>Id of the RabbitMQ event that created this row; null for notifications created through the API.</summary>
+    public Guid? EventId { get; set; }
 }

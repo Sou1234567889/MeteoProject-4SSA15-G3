@@ -76,4 +76,11 @@ public class NotificationRepository : INotificationRepository
     {
         return _context.SaveChangesAsync(cancellationToken);
     }
+
+    public Task<bool> ExistsByEventIdAsync(Guid eventId, CancellationToken cancellationToken = default)
+    {
+        return _context.Notifications
+            .AsNoTracking()
+            .AnyAsync(n => n.EventId == eventId, cancellationToken);
+    }
 }

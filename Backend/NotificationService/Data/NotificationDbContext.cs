@@ -88,6 +88,12 @@ public class NotificationDbContext : DbContext
             entity.HasIndex(n => n.IdUtilisateur);
             entity.HasIndex(n => n.Statut);
 
+            // One notification per consumed event. Filtered so API-created rows (NULL) are not constrained.
+            entity.Property(n => n.EventId);
+            entity.HasIndex(n => n.EventId)
+                  .IsUnique()
+                  .HasFilter("[EventId] IS NOT NULL");
+
             // 1 CanalNotification -> many Notifications. Restrict: deleting a channel
             // must never silently delete the notification history.
             entity.HasOne(n => n.CanalNotification)

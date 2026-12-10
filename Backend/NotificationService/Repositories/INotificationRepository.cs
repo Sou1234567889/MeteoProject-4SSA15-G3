@@ -22,4 +22,6 @@ public interface INotificationRepository
     Task<bool> ExistsForCanalAsync(int canalNotificationId, CancellationToken cancellationToken = default);
 
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
+
+    Task<bool> ExistsByEventIdAsync(Guid eventId, CancellationToken cancellationToken = default);
 }
