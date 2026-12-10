@@ -1,31 +1,65 @@
 package esprit.meteo.alertes.controller;
 
-import esprit.meteo.alertes.entity.Alerte;
-import esprit.meteo.alertes.repository.AlerteRepository;
-import jakarta.validation.Valid;
-import org.springframework.http.ResponseEntity;
+import esprit.meteo.alertes.dto.AlerteDTO;
+import esprit.meteo.alertes.enums.Severite;
+import esprit.meteo.alertes.service.AlerteService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import java.time.LocalDateTime;
+
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/alertes")
+@RequiredArgsConstructor
 public class AlerteController {
 
-    private final AlerteRepository repo;
+    private final AlerteService service;
 
-    public AlerteController(AlerteRepository repo) {
-        this.repo = repo;
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public AlerteDTO add(@RequestBody AlerteDTO dto) {
+        return service.add(dto);
     }
 
     @GetMapping
-    public List<Alerte> lister(@RequestParam Long idVille) {
-        return repo.findByIdVille(idVille);
+    public List<AlerteDTO> getAll() {
+        return service.getAll();
     }
 
-    @PostMapping
-    public ResponseEntity<Alerte> creer(@Valid @RequestBody Alerte a) {
-        a.setDateCreation(LocalDateTime.now());
-        return ResponseEntity.status(201).body(repo.save(a));
+    @GetMapping("/{id}")
+    public AlerteDTO getById(@PathVariable Long id) {
+        return service.getById(id);
+    }
+
+    @GetMapping("/ville/{idVille}")
+    public List<AlerteDTO> getByVille(
+            @PathVariable Long idVille) {
+        return service.getByVille(idVille);
+    }
+
+    @GetMapping("/type/{idType}")
+    public List<AlerteDTO> getByType(
+            @PathVariable Long idType) {
+        return service.getByType(idType);
+    }
+
+    @GetMapping("/severite/{severite}")
+    public List<AlerteDTO> getBySeverite(
+            @PathVariable Severite severite) {
+        return service.getBySeverite(severite);
+    }
+
+    @PutMapping("/{id}")
+    public AlerteDTO update(
+            @PathVariable Long id,
+            @RequestBody AlerteDTO dto) {
+        return service.update(id, dto);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        service.delete(id);
     }
 }

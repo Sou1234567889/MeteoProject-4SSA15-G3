@@ -1,1 +1,1010 @@
-<p>alertes works!</p>
+
+<div class="alertes-page">
+
+  <!-- EN-TETE -->
+
+  <header class="page-header">
+
+    <div>
+      <div class="breadcrumb">
+        MeteoProject / Alertes
+      </div>
+
+      <h1>Gestion des alertes</h1>
+
+      <p>
+        Surveillance des risques météorologiques
+        et configuration des seuils d'alerte.
+      </p>
+    </div>
+
+    <button class="btn-primary"
+            (click)="ouvrirAjout()">
+
+      <span class="plus">+</span>
+
+      @switch (onglet()) {
+        @case ('alertes') {
+          Nouvelle alerte
+        }
+        @case ('types') {
+          Nouveau type
+        }
+        @case ('seuils') {
+          Nouveau seuil
+        }
+      }
+
+    </button>
+
+  </header>
+
+  <!-- MESSAGES -->
+
+  @if (message()) {
+    <div class="notification success-message">
+      <span>✓ {{ message() }}</span>
+      <button (click)="message.set('')">×</button>
+    </div>
+  }
+
+  @if (erreur()) {
+    <div class="notification error-message">
+      <span>{{ erreur() }}</span>
+      <button (click)="charger()">Réessayer</button>
+    </div>
+  }
+
+  <!-- STATISTIQUES -->
+
+  <section class="stats-grid">
+
+    <article class="stat-card">
+      <div class="stat-icon blue">🔔</div>
+      <div>
+        <span>Total des alertes</span>
+        <h2>{{ totalAlertes() }}</h2>
+        <small>Alertes enregistrées</small>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon red">⚠️</div>
+      <div>
+        <span>Alertes critiques</span>
+        <h2 class="text-red">
+          {{ totalCritiques() }}
+        </h2>
+        <small>Risques importants</small>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon orange">🚨</div>
+      <div>
+        <span>Urgences</span>
+        <h2 class="text-orange">
+          {{ totalUrgences() }}
+        </h2>
+        <small>Attention immédiate</small>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon green">📍</div>
+      <div>
+        <span>Villes concernées</span>
+        <h2>{{ totalVilles() }}</h2>
+        <small>Zones surveillées</small>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- SURVEILLANCE -->
+
+  <section class="monitoring-grid">
+
+    <article class="panel monitoring-panel">
+
+      <div class="panel-heading">
+        <div>
+          <h3>Surveillance automatique</h3>
+          <p>Communication événementielle</p>
+        </div>
+
+        <span class="status-pill">
+          <span class="status-dot"></span>
+          Mode automatique
+        </span>
+      </div>
+
+      <div class="pipeline">
+
+        <div class="pipeline-step">
+          <div class="pipeline-icon">🌤️</div>
+          <strong>Météo</strong>
+          <small>Données météo</small>
+        </div>
+
+        <span class="pipeline-arrow">→</span>
+
+        <div class="pipeline-step">
+          <div class="pipeline-icon rabbit">🐇</div>
+          <strong>RabbitMQ</strong>
+          <small>Événements</small>
+        </div>
+
+        <span class="pipeline-arrow">→</span>
+
+        <div class="pipeline-step">
+          <div class="pipeline-icon alert-icon">🔔</div>
+          <strong>Alertes</strong>
+          <small>Détection</small>
+        </div>
+
+      </div>
+
+      <div class="monitoring-note">
+        Les alertes sont générées automatiquement
+        lorsque les seuils configurés sont dépassés.
+      </div>
+
+    </article>
+
+    <article class="panel distribution-panel">
+
+      <div class="panel-heading">
+        <div>
+          <h3>Répartition par sévérité</h3>
+          <p>Vue globale des alertes</p>
+        </div>
+      </div>
+
+      <div class="distribution-row">
+
+        <div class="distribution-label">
+          <span>Information</span>
+          <strong>{{ totalInfos() }}</strong>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-bar info-bar"
+               [style.width.%]="pourcentage(totalInfos())">
+          </div>
+        </div>
+
+      </div>
+
+      <div class="distribution-row">
+
+        <div class="distribution-label">
+          <span>Avertissement</span>
+          <strong>{{ totalAvertissements() }}</strong>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-bar warning-bar"
+               [style.width.%]="pourcentage(totalAvertissements())">
+          </div>
+        </div>
+
+      </div>
+
+      <div class="distribution-row">
+
+        <div class="distribution-label">
+          <span>Critique</span>
+          <strong>{{ totalCritiques() }}</strong>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-bar critical-bar"
+               [style.width.%]="pourcentage(totalCritiques())">
+          </div>
+        </div>
+
+      </div>
+
+      <div class="distribution-row">
+
+        <div class="distribution-label">
+          <span>Urgence</span>
+          <strong>{{ totalUrgences() }}</strong>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-bar emergency-bar"
+               [style.width.%]="pourcentage(totalUrgences())">
+          </div>
+        </div>
+
+      </div>
+
+    </article>
+
+  </section>
+
+  <!-- ONGLETS -->
+
+  <nav class="tabs">
+
+    <button
+      [class.active]="onglet() === 'alertes'"
+      (click)="changerOnglet('alertes')">
+
+      Alertes
+      <span class="tab-count">{{ alertes().length }}</span>
+
+    </button>
+
+    <button
+      [class.active]="onglet() === 'types'"
+      (click)="changerOnglet('types')">
+
+      Types d'alertes
+      <span class="tab-count">{{ types().length }}</span>
+
+    </button>
+
+    <button
+      [class.active]="onglet() === 'seuils'"
+      (click)="changerOnglet('seuils')">
+
+      Seuils d'alertes
+      <span class="tab-count">{{ seuils().length }}</span>
+
+    </button>
+
+  </nav>
+
+  @if (chargement()) {
+
+    <div class="loading">
+      <div class="spinner"></div>
+      Chargement des données...
+    </div>
+
+  } @else {
+
+    <!-- ONGLET ALERTES -->
+
+    @if (onglet() === 'alertes') {
+
+      <section class="panel">
+
+        <div class="panel-heading">
+          <div>
+            <h3>Liste des alertes</h3>
+            <p>
+              {{ alertesFiltrees().length }}
+              résultat(s) trouvé(s)
+            </p>
+          </div>
+        </div>
+
+        <div class="filters">
+
+          <div class="filter-group search-group">
+            <label>Recherche</label>
+
+            <input type="text"
+                   placeholder="Rechercher une alerte..."
+                   [ngModel]="recherche()"
+                   (ngModelChange)="recherche.set($event)">
+          </div>
+
+          <div class="filter-group">
+
+            <label>Ville</label>
+
+            <select [ngModel]="filtreVille()"
+                    (ngModelChange)="filtreVille.set($event)">
+
+              <option value="">Toutes les villes</option>
+
+              @for (ville of villes(); track ville.id) {
+                <option [value]="ville.id">
+                  {{ ville.nom }}
+                </option>
+              }
+
+            </select>
+
+          </div>
+
+          <div class="filter-group">
+
+            <label>Type d'alerte</label>
+
+            <select [ngModel]="filtreType()"
+                    (ngModelChange)="filtreType.set($event)">
+
+              <option value="">Tous les types</option>
+
+              @for (type of types(); track type.id) {
+                <option [value]="type.id">
+                  {{ type.nom }}
+                </option>
+              }
+
+            </select>
+
+          </div>
+
+          <div class="filter-group">
+
+            <label>Sévérité</label>
+
+            <select [ngModel]="filtreSeverite()"
+                    (ngModelChange)="filtreSeverite.set($event)">
+
+              <option value="">Toutes</option>
+
+              @for (s of severites; track s) {
+                <option [value]="s">
+                  {{ libelleSeverite(s) }}
+                </option>
+              }
+
+            </select>
+
+          </div>
+
+          <button class="btn-secondary reset-btn"
+                  (click)="reinitialiserFiltres()">
+            Réinitialiser
+          </button>
+
+        </div>
+
+        <div class="table-wrapper">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>Type d'alerte</th>
+                <th>Ville</th>
+                <th>Message</th>
+                <th>Sévérité</th>
+                <th>Date de création</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (alerte of alertesFiltrees();
+                    track alerte.id) {
+
+                <tr>
+
+                  <td>
+                    <div class="type-cell">
+                      <span class="table-icon">
+                        {{ iconeType(nomType(alerte.idTypeAlerte)) }}
+                      </span>
+
+                      <strong>
+                        {{ nomType(alerte.idTypeAlerte) }}
+                      </strong>
+                    </div>
+                  </td>
+
+                  <td>
+                    <strong>
+                      {{ nomVille(alerte.idVille) }}
+                    </strong>
+
+                    <small class="cell-subtitle">
+                      {{ nomRegion(alerte.idVille) }}
+                    </small>
+                  </td>
+
+                  <td class="message-cell">
+                    {{ alerte.message }}
+                  </td>
+
+                  <td>
+                    <span class="severity-badge"
+                          [ngClass]="classeSeverite(alerte.severite)">
+
+                      {{ libelleSeverite(alerte.severite) }}
+
+                    </span>
+                  </td>
+
+                  <td class="date-cell">
+                    {{ alerte.dateCreation | date:'dd/MM/yyyy HH:mm' }}
+                  </td>
+
+                  <td>
+                    <div class="actions">
+
+                      <button class="btn-edit"
+                              title="Modifier"
+                              (click)="modifierAlerte(alerte)">
+                        ✎
+                      </button>
+
+                      <button class="btn-delete"
+                              title="Supprimer"
+                              (click)="demanderSuppression('alertes', alerte.id)">
+                        ×
+                      </button>
+
+                    </div>
+                  </td>
+
+                </tr>
+
+              } @empty {
+
+                <tr>
+                  <td colspan="6">
+                    <div class="empty-state">
+                      <span>🔔</span>
+                      <h3>Aucune alerte trouvée</h3>
+                      <p>
+                        Aucune alerte ne correspond aux filtres.
+                      </p>
+                    </div>
+                  </td>
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <div class="table-footer">
+          Actualisation automatique toutes les 10 secondes.
+        </div>
+
+      </section>
+
+    }
+
+    <!-- ONGLET TYPES -->
+
+    @if (onglet() === 'types') {
+
+      <section class="panel">
+
+        <div class="panel-heading">
+          <div>
+            <h3>Types d'alertes météorologiques</h3>
+            <p>Gestion des catégories de risques</p>
+          </div>
+        </div>
+
+        <div class="types-grid">
+
+          @for (type of types(); track type.id) {
+
+            <article class="type-card">
+
+              <div class="type-card-header">
+
+                <div class="large-type-icon">
+                  {{ iconeType(type.nom) }}
+                </div>
+
+                <div class="actions">
+
+                  <button class="btn-edit"
+                          title="Modifier"
+                          (click)="modifierType(type)">
+                    ✎
+                  </button>
+
+                  <button class="btn-delete"
+                          title="Supprimer"
+                          (click)="demanderSuppression('types', type.id)">
+                    ×
+                  </button>
+
+                </div>
+
+              </div>
+
+              <h3>{{ type.nom }}</h3>
+              <p>{{ type.description }}</p>
+
+              <div class="type-card-footer">
+                Type d'alerte #{{ type.id }}
+              </div>
+
+            </article>
+
+          } @empty {
+
+            <div class="empty-state">
+              <h3>Aucun type d'alerte</h3>
+              <p>Ajoutez votre premier type.</p>
+            </div>
+
+          }
+
+        </div>
+
+      </section>
+
+    }
+
+    <!-- ONGLET SEUILS -->
+
+    @if (onglet() === 'seuils') {
+
+      <section class="panel">
+
+        <div class="panel-heading">
+          <div>
+            <h3>Configuration des seuils</h3>
+            <p>
+              Paramètres utilisés pour la détection automatique.
+            </p>
+          </div>
+        </div>
+
+        <div class="seuil-info">
+          Les alertes CHALEUR et VENT sont déclenchées
+          lorsque la valeur météorologique dépasse
+          le seuil maximum configuré.
+        </div>
+
+        <div class="table-wrapper">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>Type d'alerte</th>
+                <th>Valeur minimale</th>
+                <th>Valeur maximale</th>
+                <th>Unité</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (seuil of seuils(); track seuil.id) {
+
+                <tr>
+
+                  <td>
+                    <div class="type-cell">
+                      <span class="table-icon">
+                        {{ iconeType(nomType(seuil.idTypeAlerte)) }}
+                      </span>
+
+                      <strong>
+                        {{ nomType(seuil.idTypeAlerte) }}
+                      </strong>
+                    </div>
+                  </td>
+
+                  <td>
+                    <span class="threshold min">
+                      {{ seuil.valeurMin }} {{ seuil.unite }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <span class="threshold max">
+                      {{ seuil.valeurMax }} {{ seuil.unite }}
+                    </span>
+                  </td>
+
+                  <td>{{ seuil.unite }}</td>
+
+                  <td>
+                    <div class="actions">
+
+                      <button class="btn-edit"
+                              title="Modifier"
+                              (click)="modifierSeuil(seuil)">
+                        ✎
+                      </button>
+
+                      <button class="btn-delete"
+                              title="Supprimer"
+                              (click)="demanderSuppression('seuils', seuil.id)">
+                        ×
+                      </button>
+
+                    </div>
+                  </td>
+
+                </tr>
+
+              } @empty {
+
+                <tr>
+                  <td colspan="5">
+                    <div class="empty-state">
+                      <h3>Aucun seuil configuré</h3>
+                      <p>Ajoutez un seuil d'alerte.</p>
+                    </div>
+                  </td>
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </section>
+
+    }
+
+  }
+
+</div>
+
+<!-- MODALE AJOUT / MODIFICATION -->
+
+@if (modalOuvert()) {
+
+  <div class="modal-overlay" (click)="fermerModal()">
+
+    <section class="modal"
+             role="dialog"
+             aria-modal="true"
+             (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+
+        <div>
+
+          <h2>
+            {{ idModification === null
+              ? 'Ajouter'
+              : 'Modifier' }}
+
+            @switch (cibleModal) {
+              @case ('alertes') { une alerte }
+              @case ('types') { un type }
+              @case ('seuils') { un seuil }
+            }
+
+          </h2>
+
+          <p>Veuillez compléter les informations.</p>
+
+        </div>
+
+        <button class="close-btn"
+                (click)="fermerModal()">
+          ×
+        </button>
+
+      </div>
+
+      <form (ngSubmit)="enregistrer()">
+
+        <div class="modal-body">
+
+          @if (erreurModal()) {
+            <div class="form-error">
+              {{ erreurModal() }}
+            </div>
+          }
+
+          <!-- FORMULAIRE ALERTE -->
+
+          @if (cibleModal === 'alertes') {
+
+            <div class="form-group">
+
+              <label>Ville *</label>
+
+              <select name="idVille"
+                      [(ngModel)]="formulaireAlerte.idVille">
+
+                <option [ngValue]="0">
+                  Sélectionner une ville
+                </option>
+
+                @for (ville of villes(); track ville.id) {
+                  <option [ngValue]="ville.id">
+                    {{ ville.nom }}
+                  </option>
+                }
+
+              </select>
+
+            </div>
+
+            <div class="form-group">
+
+              <label>Type d'alerte *</label>
+
+              <select name="idType"
+                      [(ngModel)]="formulaireAlerte.idTypeAlerte">
+
+                <option [ngValue]="0">
+                  Sélectionner un type
+                </option>
+
+                @for (type of types(); track type.id) {
+                  <option [ngValue]="type.id">
+                    {{ type.nom }}
+                  </option>
+                }
+
+              </select>
+
+            </div>
+
+            <div class="form-group">
+
+              <label>Sévérité *</label>
+
+              <select name="severite"
+                      [(ngModel)]="formulaireAlerte.severite">
+
+                @for (s of severites; track s) {
+                  <option [ngValue]="s">
+                    {{ libelleSeverite(s) }}
+                  </option>
+                }
+
+              </select>
+
+            </div>
+
+            <div class="form-group">
+
+              <label>Message *</label>
+
+              <textarea name="message"
+                        rows="4"
+                        maxlength="255"
+                        placeholder="Description de l'alerte..."
+                        [(ngModel)]="formulaireAlerte.message">
+              </textarea>
+
+            </div>
+
+            <div class="preview-box">
+
+              <strong>Aperçu de l'alerte</strong>
+
+              <span class="severity-badge"
+                    [ngClass]="classeSeverite(formulaireAlerte.severite)">
+
+                {{ libelleSeverite(formulaireAlerte.severite) }}
+
+              </span>
+
+              <p>
+                {{ formulaireAlerte.message ||
+                   'Votre message apparaîtra ici.' }}
+              </p>
+
+            </div>
+
+          }
+
+          <!-- FORMULAIRE TYPE -->
+
+          @if (cibleModal === 'types') {
+
+            <div class="form-group">
+
+              <label>Nom du type *</label>
+
+              <input type="text"
+                     name="nom"
+                     placeholder="Exemple : CHALEUR"
+                     [(ngModel)]="formulaireType.nom">
+
+            </div>
+
+            <div class="form-group">
+
+              <label>Description *</label>
+
+              <textarea name="description"
+                        rows="3"
+                        placeholder="Description du type..."
+                        [(ngModel)]="formulaireType.description">
+              </textarea>
+
+            </div>
+
+            <div class="form-group">
+
+              <label>Icône</label>
+
+              <input type="text"
+                     name="icone"
+                     placeholder="Exemple : thermometer"
+                     [(ngModel)]="formulaireType.icone">
+
+            </div>
+
+          }
+
+          <!-- FORMULAIRE SEUIL -->
+
+          @if (cibleModal === 'seuils') {
+
+            <div class="form-group">
+
+              <label>Type d'alerte *</label>
+
+              <select name="typeSeuil"
+                      [(ngModel)]="formulaireSeuil.idTypeAlerte">
+
+                <option [ngValue]="0">
+                  Sélectionner un type
+                </option>
+
+                @for (type of types(); track type.id) {
+                  <option [ngValue]="type.id">
+                    {{ type.nom }}
+                  </option>
+                }
+
+              </select>
+
+            </div>
+
+            <div class="form-grid">
+
+              <div class="form-group">
+
+                <label>Valeur minimale *</label>
+
+                <input type="number"
+                       name="min"
+                       step="any"
+                       [(ngModel)]="formulaireSeuil.valeurMin">
+
+              </div>
+
+              <div class="form-group">
+
+                <label>Valeur maximale *</label>
+
+                <input type="number"
+                       name="max"
+                       step="any"
+                       [(ngModel)]="formulaireSeuil.valeurMax">
+
+              </div>
+
+            </div>
+
+            <div class="form-group">
+
+              <label>Unité *</label>
+
+              <select name="unite"
+                      [(ngModel)]="formulaireSeuil.unite">
+
+                <option value="">
+                  Sélectionner une unité
+                </option>
+
+                <option value="°C">°C</option>
+                <option value="km/h">km/h</option>
+                <option value="%">%</option>
+                <option value="mm">mm</option>
+                <option value="AQI">AQI</option>
+                <option value="UV">UV</option>
+
+              </select>
+
+            </div>
+
+            <div class="preview-box">
+              <strong>Intervalle configuré</strong>
+
+              <p>
+                {{ formulaireSeuil.valeurMin }}
+                à
+                {{ formulaireSeuil.valeurMax }}
+                {{ formulaireSeuil.unite }}
+              </p>
+            </div>
+
+          }
+
+        </div>
+
+        <div class="modal-footer">
+
+          <button type="button"
+                  class="btn-secondary"
+                  [disabled]="enCours()"
+                  (click)="fermerModal()">
+            Annuler
+          </button>
+
+          <button type="submit"
+                  class="btn-primary"
+                  [disabled]="enCours()">
+
+            {{ enCours()
+              ? 'Enregistrement...'
+              : 'Enregistrer' }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+
+  </div>
+
+}
+
+<!-- MODALE SUPPRESSION -->
+
+@if (modalSuppression()) {
+
+  <div class="modal-overlay"
+       (click)="fermerSuppression()">
+
+    <section class="modal delete-modal"
+             role="dialog"
+             aria-modal="true"
+             (click)="$event.stopPropagation()">
+
+      <div class="delete-content">
+
+        <div class="delete-icon">!</div>
+
+        <h2>Confirmer la suppression</h2>
+
+        <p>
+          Voulez-vous vraiment supprimer cet élément ?
+          Cette action est irréversible.
+        </p>
+
+        @if (erreurModal()) {
+          <div class="form-error">
+            {{ erreurModal() }}
+          </div>
+        }
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button class="btn-secondary"
+                [disabled]="enCours()"
+                (click)="fermerSuppression()">
+          Annuler
+        </button>
+
+        <button class="btn-danger"
+                [disabled]="enCours()"
+                (click)="confirmerSuppression()">
+
+          {{ enCours()
+            ? 'Suppression...'
+            : 'Supprimer' }}
+
+        </button>
+
+      </div>
+
+    </section>
+
+  </div>
+
+}

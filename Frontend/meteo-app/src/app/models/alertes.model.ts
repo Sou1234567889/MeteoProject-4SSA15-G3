@@ -11,13 +11,14 @@ export interface Alerte {
   idTypeAlerte: number;
   message: string;
   severite: Severite;
-  dateCreation: string;
+  dateCreation?: string;
 }
 
 export interface TypeAlerte {
   id?: number;
   nom: string;
   description: string;
+  icone?: string;
 }
 
 export interface SeuilAlerte {

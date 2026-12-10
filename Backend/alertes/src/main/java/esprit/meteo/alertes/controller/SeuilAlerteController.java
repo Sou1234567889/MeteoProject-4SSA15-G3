@@ -1,27 +1,53 @@
 package esprit.meteo.alertes.controller;
 
-import esprit.meteo.alertes.repository.SeuilAlerteRepository;
-import esprit.meteo.alertes.entity.SeuilAlerte;
-import org.springframework.http.ResponseEntity;
+import esprit.meteo.alertes.dto.SeuilAlerteDTO;
+import esprit.meteo.alertes.service.SeuilAlerteService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
-@RequestMapping("/api/seuils")
+@RequestMapping("/api/seuils-alertes")
+@RequiredArgsConstructor
 public class SeuilAlerteController {
 
-    private final SeuilAlerteRepository repo;
+    private final SeuilAlerteService service;
 
-    public SeuilAlerteController(SeuilAlerteRepository repo) {
-        this.repo = repo;
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public SeuilAlerteDTO add(
+            @RequestBody SeuilAlerteDTO dto) {
+        return service.add(dto);
+    }
+
+    @GetMapping
+    public List<SeuilAlerteDTO> getAll() {
+        return service.getAll();
+    }
+
+    @GetMapping("/{id}")
+    public SeuilAlerteDTO getById(@PathVariable Long id) {
+        return service.getById(id);
+    }
+
+    @GetMapping("/type/{idType}")
+    public List<SeuilAlerteDTO> getByType(
+            @PathVariable Long idType) {
+        return service.getByType(idType);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<SeuilAlerte> modifier(@PathVariable Long id,
-                                                @RequestBody SeuilAlerte s) {
-        if (!repo.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        s.setId(id);
-        return ResponseEntity.ok(repo.save(s));
+    public SeuilAlerteDTO update(
+            @PathVariable Long id,
+            @RequestBody SeuilAlerteDTO dto) {
+        return service.update(id, dto);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        service.delete(id);
     }
 }
