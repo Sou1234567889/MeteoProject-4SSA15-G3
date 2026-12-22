@@ -8,4 +8,5 @@ import java.util.List;
 public interface IParameter extends MongoRepository <Parametre,String> {
 
     List<Parametre> findByIdUtilisateur(String idUtilisateur);
+    void deleteByIdUtilisateur(String idUtilisateur);
 }

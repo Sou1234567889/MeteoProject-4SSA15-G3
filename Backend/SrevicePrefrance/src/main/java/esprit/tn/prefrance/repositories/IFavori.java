@@ -10,4 +10,5 @@ public interface IFavori extends MongoRepository<Favori, String> {
     List<Favori> findByIdUtilisateur(String idUtilisateur);
 
     List<Favori> findByIdVille(String idVille);
+    void deleteByIdUtilisateur(String idUtilisateur);
 }

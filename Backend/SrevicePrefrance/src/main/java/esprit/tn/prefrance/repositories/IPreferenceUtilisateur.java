@@ -8,4 +8,6 @@ import java.util.List;
 public interface IPreferenceUtilisateur extends MongoRepository<PreferenceUtilisateur, String> {
 
     List<PreferenceUtilisateur> findByIdUtilisateur(String idUtilisateur);
+
+    void deleteByIdUtilisateur(String idUtilisateur);
 }
