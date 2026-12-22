@@ -1,7 +1,7 @@
 package esprit.meteo.alertes.controller;
 
-import esprit.meteo.alertes.repository.TypeAlerteRepository;
-import esprit.meteo.alertes.entity.TypeAlerte;
+import esprit.meteo.alertes.TypeAlerteService;
+import esprit.meteo.alertes.entity.*;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -9,14 +9,14 @@ import java.util.List;
 @RequestMapping("/api/types-alerte")
 public class TypeAlerteController {
 
-    private final TypeAlerteRepository repo;
+    private final TypeAlerteService service;
 
-    public TypeAlerteController(TypeAlerteRepository repo) {
-        this.repo = repo;
+    public TypeAlerteController(TypeAlerteService service) {
+        this.service = service;
     }
 
     @GetMapping
     public List<TypeAlerte> lister() {
-        return repo.findAll();
+        return service.lister();
     }
 }
