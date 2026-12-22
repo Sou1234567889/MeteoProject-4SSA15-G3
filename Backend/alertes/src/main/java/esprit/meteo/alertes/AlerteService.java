@@ -10,9 +10,11 @@ import java.util.List;
 public class AlerteService {
 
     private final AlerteRepository repo;
+    private final AlerteProducer producer;
 
-    public AlerteService(AlerteRepository repo) {
+    public AlerteService(AlerteRepository repo, AlerteProducer producer) {
         this.repo = repo;
+        this.producer = producer;
     }
 
     public List<Alerte> listerParVille(Long idVille) {
@@ -22,6 +24,8 @@ public class AlerteService {
     public Alerte creer(Alerte a) {
         a.setId(null);
         a.setDateCreation(LocalDateTime.now());
-        return repo.save(a);
+        Alerte saved = repo.save(a);
+        producer.envoyer("Nouvelle alerte : " + saved.getMessage());
+        return saved;
     }
 }
