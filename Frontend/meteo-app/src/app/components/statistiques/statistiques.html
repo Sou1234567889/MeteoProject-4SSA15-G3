@@ -1,1 +1,657 @@
-<p>statistiques works!</p>
+
+<div class="stat-page">
+
+  <header class="page-header">
+    <span class="eyebrow">ANALYSE MÉTÉOROLOGIQUE</span>
+    <h1>Statistiques</h1>
+    <p>Analysez les mesures et les tendances météorologiques.</p>
+  </header>
+
+  @if (erreur()) {
+    <div class="message error">
+      {{ erreur() }}
+      <button (click)="erreur.set('')">×</button>
+    </div>
+  }
+
+  @if (succes()) {
+    <div class="message success">
+      {{ succes() }}
+      <button (click)="succes.set('')">×</button>
+    </div>
+  }
+
+  <nav class="tabs">
+    <button [class.active]="onglet === 'dashboard'"
+            (click)="onglet = 'dashboard'">
+      Tableau de bord
+    </button>
+
+    <button [class.active]="onglet === 'statistiques'"
+            (click)="onglet = 'statistiques'">
+      Statistiques
+    </button>
+
+    <button [class.active]="onglet === 'rapports'"
+            (click)="onglet = 'rapports'">
+      Rapports
+    </button>
+  </nav>
+
+  <div class="filters">
+
+    <div class="field">
+      <label>Ville</label>
+      <select [(ngModel)]="villeSelectionnee"
+              (ngModelChange)="changerVille()">
+        <option value="">Toutes les villes</option>
+
+        @for (v of villes(); track v.id) {
+          <option [value]="v.id">{{ v.nom }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Période enregistrée</label>
+      <select [(ngModel)]="periodeSelectionnee">
+        <option value="">Toutes les périodes</option>
+
+        @for (p of periodes; track p) {
+          <option [value]="p">
+            {{ libellePeriode(p) }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <button class="btn secondary"
+            (click)="resetFiltres()">
+      Réinitialiser
+    </button>
+
+  </div>
+
+  @if (loading()) {
+    <div class="empty">Chargement des données...</div>
+  }
+
+  @if (onglet === 'dashboard') {
+
+    <div class="kpi-grid">
+
+      <article class="kpi orange">
+        <span>Température moyenne</span>
+        <strong>
+          {{ nombreMesures
+             ? (moyenneGlobale | number:'1.1-1') + ' °C'
+             : '—' }}
+        </strong>
+        <small>Moyenne des valeurs enregistrées</small>
+      </article>
+
+      <article class="kpi blue">
+        <span>Température minimale</span>
+        <strong>
+          {{ nombreMesures ? minGlobal + ' °C' : '—' }}
+        </strong>
+        <small>Minimum enregistré</small>
+      </article>
+
+      <article class="kpi red">
+        <span>Température maximale</span>
+        <strong>
+          {{ nombreMesures ? maxGlobal + ' °C' : '—' }}
+        </strong>
+        <small>Maximum enregistré</small>
+      </article>
+
+      <article class="kpi green">
+        <span>Tendance de la ville</span>
+        <strong class="trend">
+          {{ tendanceTemperature }}
+        </strong>
+        <small>Toutes périodes confondues</small>
+      </article>
+
+      <article class="kpi">
+        <span>Mesures enregistrées</span>
+        <strong>{{ nombreMesures }}</strong>
+      </article>
+
+      <article class="kpi">
+        <span>Villes analysées</span>
+        <strong>{{ nombreVilles }}</strong>
+      </article>
+
+      <article class="kpi">
+        <span>Cumul de pluie enregistré</span>
+        <strong>
+          {{ cumulPluie | number:'1.1-1' }} mm
+        </strong>
+        <small>Données automatiques provisoires</small>
+      </article>
+
+      <article class="kpi">
+        <span>Rapports disponibles</span>
+        <strong>{{ rapportsFiltres.length }}</strong>
+      </article>
+
+    </div>
+
+    <section class="panel">
+      <h2>Évolution des températures</h2>
+      <p>Les 20 dernières mesures sélectionnées</p>
+
+      @if (donneesGraphique.length) {
+
+        <div class="chart-container">
+
+          <div class="chart-axis">
+            <span>{{ graphiqueMax }}°C</span>
+            <span>{{ graphiqueMin }}°C</span>
+          </div>
+
+          <div class="chart">
+
+            @for (s of donneesGraphique; track s.id) {
+
+              <div class="chart-column">
+
+                <div class="bar-space">
+
+                  <div class="zero-line"
+                       [style.bottom.%]="ligneZero">
+                  </div>
+
+                  <div class="bar"
+                       [class.negative]="s.tempMoyenne < 0"
+                       [style.bottom.%]="positionBarre(s.tempMoyenne)"
+                       [style.height.%]="hauteurBarre(s.tempMoyenne)"
+                       [title]="nomVille(s.idVille) + ' : ' + s.tempMoyenne + '°C'">
+                  </div>
+
+                </div>
+
+                <strong>{{ s.tempMoyenne }}°C</strong>
+                <small>{{ nomVille(s.idVille) }}</small>
+                <small>
+                  {{ s.dateCalcul | date:'dd/MM HH:mm' }}
+                </small>
+
+              </div>
+
+            }
+
+          </div>
+
+        </div>
+
+      } @else {
+        <div class="empty">Aucune mesure disponible.</div>
+      }
+
+    </section>
+
+    <section class="panel">
+      <h2>Dernières mesures</h2>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Ville</th>
+              <th>Température moyenne</th>
+              <th>Période</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (s of donneesGraphique.slice(-5).reverse(); track s.id) {
+              <tr>
+                <td>{{ nomVille(s.idVille) }}</td>
+                <td>{{ s.tempMoyenne }} °C</td>
+                <td>{{ libellePeriode(s.periode) }}</td>
+                <td>{{ s.dateCalcul | date:'dd/MM/yyyy HH:mm' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="empty">
+                  Aucune donnée disponible.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  }
+
+  @if (onglet === 'statistiques') {
+
+    <section class="panel">
+
+      <div class="panel-header">
+        <div>
+          <h2>Statistiques par ville</h2>
+          <p>{{ statistiquesFiltrees.length }} résultat(s)</p>
+        </div>
+
+        <button class="btn primary" (click)="ouvrirAjout()">
+          + Ajouter une statistique
+        </button>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Ville</th>
+              <th>Période</th>
+              <th>Moyenne</th>
+              <th>Minimum</th>
+              <th>Maximum</th>
+              <th>Pluie</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (s of statistiquesFiltrees; track s.id) {
+              <tr>
+                <td><b>{{ nomVille(s.idVille) }}</b></td>
+
+                <td>
+                  <span class="tag">
+                    {{ libellePeriode(s.periode) }}
+                  </span>
+                </td>
+
+                <td>{{ s.tempMoyenne }} °C</td>
+                <td>{{ s.tempMin }} °C</td>
+                <td>{{ s.tempMax }} °C</td>
+                <td>{{ s.cumulPluie }} mm</td>
+                <td>{{ s.dateCalcul | date:'dd/MM/yyyy HH:mm' }}</td>
+
+                <td class="actions">
+                  <button class="edit"
+                          [disabled]="saving()"
+                          (click)="ouvrirModification(s)">
+                    Modifier
+                  </button>
+
+                  <button class="delete"
+                          [disabled]="saving()"
+                          (click)="supprimerStatistique(s)">
+                    Supprimer
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="empty">
+                  Aucune statistique disponible.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+  }
+
+  @if (onglet === 'rapports') {
+
+    <section class="panel">
+
+      <div class="panel-header">
+        <div>
+          <h2>Rapports statistiques</h2>
+          <p>{{ rapportsFiltres.length }} rapport(s)</p>
+        </div>
+
+        <button class="btn primary"
+                (click)="ouvrirAjoutRapport()">
+          + Créer un rapport
+        </button>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Ville</th>
+              <th>Période</th>
+              <th>Début</th>
+              <th>Fin</th>
+              <th>Statistiques</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (r of rapportsFiltres; track r.id) {
+
+              <tr>
+                <td><b>{{ nomVille(r.idVille) }}</b></td>
+                <td>{{ libellePeriode(r.periode) }}</td>
+                <td>{{ r.debut | date:'dd/MM/yyyy' }}</td>
+                <td>{{ r.fin | date:'dd/MM/yyyy' }}</td>
+                <td>{{ r.statistiques.length }}</td>
+
+                <td class="actions">
+
+                  <button class="view"
+                          (click)="voirRapport(r)">
+                    Voir
+                  </button>
+
+                  <button class="edit"
+                          [disabled]="saving()"
+                          (click)="ouvrirModificationRapport(r)">
+                    Modifier
+                  </button>
+
+                  <button class="delete"
+                          [disabled]="saving()"
+                          (click)="supprimerRapport(r)">
+                    Supprimer
+                  </button>
+
+                </td>
+              </tr>
+
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty">
+                  Aucun rapport disponible.
+                </td>
+              </tr>
+            }
+
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+  }
+
+  @if (modalStatistique) {
+
+    <div class="overlay">
+
+      <form class="modal"
+            (ngSubmit)="sauvegarderStatistique()">
+
+        <div class="panel-header">
+          <h2>
+            {{ statistiqueId ? 'Modifier' : 'Ajouter' }}
+            une statistique
+          </h2>
+
+          <button type="button" class="close"
+                  (click)="fermerModalStatistique()">×</button>
+        </div>
+
+        @if (erreur()) {
+          <div class="message error">{{ erreur() }}</div>
+        }
+
+        <div class="field">
+          <label>Ville</label>
+
+          <select [(ngModel)]="formulaire.idVille"
+                  name="ville" required>
+            <option value="">Sélectionner une ville</option>
+
+            @for (v of villes(); track v.id) {
+              <option [value]="v.id">{{ v.nom }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Période</label>
+
+          <select [(ngModel)]="formulaire.periode"
+                  name="periode">
+            @for (p of periodes; track p) {
+              <option [value]="p">
+                {{ libellePeriode(p) }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="form-grid">
+
+          <div class="field">
+            <label>Température minimale (°C)</label>
+            <input type="number" step="0.1"
+                   name="tempMin" required
+                   [(ngModel)]="formulaire.tempMin">
+          </div>
+
+          <div class="field">
+            <label>Température moyenne (°C)</label>
+            <input type="number" step="0.1"
+                   name="tempMoyenne" required
+                   [(ngModel)]="formulaire.tempMoyenne">
+          </div>
+
+          <div class="field">
+            <label>Température maximale (°C)</label>
+            <input type="number" step="0.1"
+                   name="tempMax" required
+                   [(ngModel)]="formulaire.tempMax">
+          </div>
+
+          <div class="field">
+            <label>Cumul de pluie (mm)</label>
+            <input type="number" min="0" step="0.1"
+                   name="pluie" required
+                   [(ngModel)]="formulaire.cumulPluie">
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+
+          <button type="button" class="btn secondary"
+                  [disabled]="saving()"
+                  (click)="fermerModalStatistique()">
+            Annuler
+          </button>
+
+          <button type="submit" class="btn primary"
+                  [disabled]="saving()">
+            {{ saving() ? 'Enregistrement...' : 'Enregistrer' }}
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  }
+
+  @if (modalRapport) {
+
+    <div class="overlay">
+
+      <form class="modal"
+            (ngSubmit)="sauvegarderRapport()">
+
+        <div class="panel-header">
+          <h2>
+            {{ rapportId ? 'Modifier' : 'Créer' }} un rapport
+          </h2>
+
+          <button type="button" class="close"
+                  (click)="fermerModalRapport()">×</button>
+        </div>
+
+        @if (erreur()) {
+          <div class="message error">{{ erreur() }}</div>
+        }
+
+        <div class="field">
+          <label>Ville</label>
+
+          <select [(ngModel)]="formulaireRapport.idVille"
+                  name="rapportVille" required>
+
+            <option value="">Sélectionner une ville</option>
+
+            @for (v of villes(); track v.id) {
+              <option [value]="v.id">{{ v.nom }}</option>
+            }
+
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Période</label>
+
+          <select [(ngModel)]="formulaireRapport.periode"
+                  name="rapportPeriode">
+            @for (p of periodes; track p) {
+              <option [value]="p">
+                {{ libellePeriode(p) }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="form-grid">
+
+          <div class="field">
+            <label>Date de début</label>
+            <input type="date" name="debut" required
+                   [(ngModel)]="formulaireRapport.debut">
+          </div>
+
+          <div class="field">
+            <label>Date de fin</label>
+            <input type="date" name="fin" required
+                   [(ngModel)]="formulaireRapport.fin">
+          </div>
+
+        </div>
+
+        <p class="notice">
+          Le calcul automatique des mesures par intervalle
+          de dates reste à compléter côté serveur.
+        </p>
+
+        <div class="modal-footer">
+
+          <button type="button" class="btn secondary"
+                  [disabled]="saving()"
+                  (click)="fermerModalRapport()">
+            Annuler
+          </button>
+
+          <button type="submit" class="btn primary"
+                  [disabled]="saving()">
+            {{ saving() ? 'Enregistrement...' : 'Enregistrer' }}
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  }
+
+  @if (rapportDetail(); as r) {
+
+    <div class="overlay">
+
+      <div class="modal large">
+
+        <div class="panel-header">
+          <h2>Détails du rapport</h2>
+          <button class="close"
+                  (click)="rapportDetail.set(null)">×</button>
+        </div>
+
+        <div class="detail-grid">
+          <div>
+            <small>Ville</small>
+            <strong>{{ nomVille(r.idVille) }}</strong>
+          </div>
+
+          <div>
+            <small>Période</small>
+            <strong>{{ libellePeriode(r.periode) }}</strong>
+          </div>
+
+          <div>
+            <small>Début</small>
+            <strong>{{ r.debut | date:'dd/MM/yyyy' }}</strong>
+          </div>
+
+          <div>
+            <small>Fin</small>
+            <strong>{{ r.fin | date:'dd/MM/yyyy' }}</strong>
+          </div>
+        </div>
+
+        <h2>Statistiques associées</h2>
+
+        <div class="table-scroll">
+
+          <table>
+            <thead>
+              <tr>
+                <th>Moyenne</th>
+                <th>Minimum</th>
+                <th>Maximum</th>
+                <th>Pluie</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (s of r.statistiques; track s.id) {
+                <tr>
+                  <td>{{ s.tempMoyenne }} °C</td>
+                  <td>{{ s.tempMin }} °C</td>
+                  <td>{{ s.tempMax }} °C</td>
+                  <td>{{ s.cumulPluie }} mm</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4" class="empty">
+                    Aucune statistique associée.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn secondary"
+                  (click)="rapportDetail.set(null)">
+            Fermer
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>
