@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.localisation.dto.VilleMeteoResponse;
 import tn.esprit.localisation.dto.VilleRequest;
 import tn.esprit.localisation.dto.VilleResponse;
 import tn.esprit.localisation.service.IVilleService;
@@ -32,6 +33,12 @@ public class VilleController {
     @Operation(summary = "Récupérer une ville par son id")
     public VilleResponse getById(@PathVariable Long id) {
         return villeService.findById(id);
+    }
+
+    @GetMapping("/{id}/meteo")
+    @Operation(summary = "Récupérer une ville avec sa météo actuelle (appel synchrone OpenFeign vers MeteoService)")
+    public VilleMeteoResponse getMeteo(@PathVariable Long id) {
+        return villeService.findWithMeteo(id);
     }
 
     @PostMapping

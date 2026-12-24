@@ -1,5 +1,7 @@
 package tn.esprit.localisation.exception;
 
+import feign.FeignException;
+import feign.codec.DecodeException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -53,6 +55,26 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleIntegrity(DataIntegrityViolationException ex, HttpServletRequest req) {
         log.warn("Violation d'intégrité : {}", ex.getMostSpecificCause().getMessage());
         return build(HttpStatus.CONFLICT, "Violation de contrainte d'intégrité des données", req, null);
+    }
+
+    // --- Erreurs des appels synchrones vers MeteoService (OpenFeign) ---
+
+    // MeteoService a repondu 404 -> FeignException.NotFound -> 404
+    @ExceptionHandler(FeignException.NotFound.class)
+    public ResponseEntity<ErrorResponse> handleRemoteNotFound(FeignException.NotFound ex, HttpServletRequest req) {
+        return build(HttpStatus.NOT_FOUND, "Ressource introuvable dans MeteoService : " + ex.getMessage(), req, null);
+    }
+
+    // MeteoService a repondu, mais son JSON n'a pas pu etre converti en DonneesMeteoDto -> 502
+    @ExceptionHandler(DecodeException.class)
+    public ResponseEntity<ErrorResponse> handleRemoteUnreadable(DecodeException ex, HttpServletRequest req) {
+        return build(HttpStatus.BAD_GATEWAY, "Réponse illisible de MeteoService : " + ex.getMessage(), req, null);
+    }
+
+    // MeteoService arrete ou absent d'Eureka (RetryableException, FeignException) -> 503
+    @ExceptionHandler(FeignException.class)
+    public ResponseEntity<ErrorResponse> handleRemoteUnavailable(FeignException ex, HttpServletRequest req) {
+        return build(HttpStatus.SERVICE_UNAVAILABLE, "Microservice MeteoService indisponible : " + ex.getMessage(), req, null);
     }
 
     @ExceptionHandler(Exception.class)
