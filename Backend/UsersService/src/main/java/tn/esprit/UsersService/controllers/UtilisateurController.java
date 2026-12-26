@@ -1,3 +1,4 @@
+
 package tn.esprit.UsersService.controllers;
 
 import lombok.RequiredArgsConstructor;
@@ -5,6 +6,8 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 
 import tn.esprit.UsersService.dto.UtilisateurRequest;
 import tn.esprit.UsersService.dto.UtilisateurResponse;
@@ -19,6 +22,14 @@ import java.util.List;
 public class UtilisateurController {
 
     private final IUtilisateurService utilisateurService;
+
+    // SYNCHRONISATION KEYCLOAK / MYSQL
+    @PostMapping("/me")
+    public UtilisateurResponse synchroniserProfil(
+            @AuthenticationPrincipal Jwt jwt) {
+
+        return utilisateurService.synchroniserUtilisateur(jwt);
+    }
 
     // CREATE
     @PostMapping

@@ -1,3 +1,4 @@
+
 <div class="login-container">
 
   <div class="login-card">
@@ -12,42 +13,22 @@
       Connectez-vous à votre espace personnel.
     </p>
 
-    <form #f="ngForm" (ngSubmit)="connecter()">
+    <p class="description">
+      Accédez à votre compte avec notre système
+      d'authentification sécurisé.
+    </p>
 
-      <div class="form-group">
-        <label for="email">Adresse email</label>
+    <button type="button"
+            (click)="connecter()"
+            [disabled]="loading">
 
-        <input
-          id="email"
-          type="email"
-          name="email"
-          [(ngModel)]="email"
-          placeholder="exemple@email.com"
-          required
-          email>
-      </div>
+      {{ loading ? 'Connexion en cours...' : 'Se connecter' }}
 
-      <div class="form-group">
-        <label for="password">Mot de passe</label>
+    </button>
 
-        <input
-          id="password"
-          type="password"
-          name="password"
-          [(ngModel)]="password"
-          placeholder="Votre mot de passe"
-          required>
-      </div>
-
-      <button type="submit" [disabled]="f.invalid">
-        Se connecter
-      </button>
-
-      @if (message) {
-        <p class="message">{{ message }}</p>
-      }
-
-    </form>
+    @if (message) {
+      <p class="message">{{ message }}</p>
+    }
 
     <p class="inscription">
       Vous n'avez pas de compte ?

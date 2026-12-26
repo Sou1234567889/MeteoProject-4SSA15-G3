@@ -1,3 +1,4 @@
+
 package tn.esprit.UsersService.entities;
 
 import jakarta.persistence.*;
@@ -21,14 +22,19 @@ public class Utilisateur {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // Identifiant unique du compte Keycloak
+    @Column(name = "keycloak_id", unique = true, length = 255)
+    private String keycloakId;
+
     @Column(nullable = false, unique = true)
     private String nomUtilisateur;
 
     @Column(nullable = false, unique = true)
     private String email;
 
+    // Facultatif pour les comptes geres par Keycloak
     @JsonIgnore
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String motDePasse;
 
     @Temporal(TemporalType.TIMESTAMP)

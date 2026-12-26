@@ -1,20 +1,31 @@
-﻿import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+﻿
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, RouterLink],
+  imports: [RouterLink],
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
 export class Login {
 
-  email = '';
-  password = '';
-  message = '';
+  private readonly authService = inject(AuthService);
 
-  connecter(): void {
-    this.message = "Service d'authentification non connecté.";
+  message = '';
+  loading = false;
+
+  async connecter(): Promise<void> {
+
+    this.loading = true;
+    this.message = '';
+
+    try {
+      await this.authService.login();
+    } catch {
+      this.message = 'Connexion impossible. Veuillez réessayer.';
+      this.loading = false;
+    }
   }
 }
