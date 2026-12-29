@@ -16,12 +16,16 @@ public class PreferenceUtilisateurService {
 
     private final PreferenceProducer preferenceProducer;
 
+    private final ValidationService validationService;
+
     public PreferenceUtilisateurService(
             IPreferenceUtilisateur preferenceRepository,
-            PreferenceProducer preferenceProducer) {
+            PreferenceProducer preferenceProducer,
+            ValidationService validationService) {
 
         this.preferenceRepository = preferenceRepository;
         this.preferenceProducer = preferenceProducer;
+        this.validationService = validationService;
     }
 
     public List<PreferenceUtilisateur> obtenirTous() {
@@ -43,6 +47,9 @@ public class PreferenceUtilisateurService {
 
     public PreferenceUtilisateur creer(
             PreferenceUtilisateur preference) {
+
+        validationService.verifierUtilisateur(preference.getIdUtilisateur());
+        validationService.verifierVille(preference.getIdVille());
 
         PreferenceUtilisateur saved =
                 preferenceRepository.save(preference);
@@ -73,6 +80,11 @@ public class PreferenceUtilisateurService {
 
                     preferenceExistante.setUnites(
                             donnees.getUnites());
+
+                    validationService.verifierUtilisateur(
+                            preferenceExistante.getIdUtilisateur());
+                    validationService.verifierVille(
+                            preferenceExistante.getIdVille());
 
                     PreferenceUtilisateur saved =
                             preferenceRepository.save(

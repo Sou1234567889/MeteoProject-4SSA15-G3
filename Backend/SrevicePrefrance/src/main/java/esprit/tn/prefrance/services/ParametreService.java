@@ -11,9 +11,12 @@ import java.util.Optional;
 public class ParametreService {
 
     private final IParameter parametreRepository;
+    private final ValidationService validationService;
 
-    public ParametreService(IParameter parametreRepository) {
+    public ParametreService(IParameter parametreRepository,
+                           ValidationService validationService) {
         this.parametreRepository = parametreRepository;
+        this.validationService = validationService;
     }
 
     public List<Parametre> obtenirTous() {
@@ -29,6 +32,7 @@ public class ParametreService {
     }
 
     public Parametre creer(Parametre parametre) {
+        validationService.verifierUtilisateur(parametre.getIdUtilisateur());
         return parametreRepository.save(parametre);
     }
 
@@ -37,6 +41,8 @@ public class ParametreService {
             parametreExistant.setIdUtilisateur(donnees.getIdUtilisateur());
             parametreExistant.setNom(donnees.getNom());
             parametreExistant.setValeur(donnees.getValeur());
+            validationService.verifierUtilisateur(
+                    parametreExistant.getIdUtilisateur());
             return parametreRepository.save(parametreExistant);
         });
     }
