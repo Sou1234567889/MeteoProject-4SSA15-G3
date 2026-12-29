@@ -9,6 +9,7 @@ import {
   Region,
   RegionRequest,
   Ville,
+  VilleMeteo,
   VilleRequest
 } from '../models/localisation.model';
 
@@ -141,6 +142,15 @@ export class Localisation {
 
     return this.http.get<Ville>(
       `${this.api}/villes/${id}`
+    );
+  }
+
+  // Ville avec sa meteo actuelle (OpenFeign vers MeteoService)
+
+  getVilleMeteo(id: number): Observable<VilleMeteo> {
+
+    return this.http.get<VilleMeteo>(
+      `${this.api}/villes/${id}/meteo`
     );
   }
 

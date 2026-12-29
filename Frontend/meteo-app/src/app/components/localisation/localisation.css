@@ -162,7 +162,8 @@ select {
 .btn-secondary,
 .btn-danger,
 .btn-edit,
-.btn-delete {
+.btn-delete,
+.btn-meteo {
   border-radius: 7px;
   font-size: 13px;
   font-weight: 600;
@@ -220,6 +221,17 @@ select {
   color: #dc2626;
   background: #fef2f2;
   border: 1px solid #fecaca;
+}
+
+.btn-meteo {
+  padding: 8px 11px;
+  color: #0f766e;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+}
+
+.btn-meteo:hover {
+  background: #ccfbf1;
 }
 
 .btn-delete:hover {
@@ -503,6 +515,38 @@ tbody tr:hover {
 .info-box strong {
   color: #1d4ed8;
   font-size: 16px;
+}
+
+/* Meteo */
+
+.meteo-modal {
+  max-width: 620px;
+}
+
+.meteo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.meteo-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 8px;
+}
+
+.meteo-item span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.meteo-item strong {
+  color: #0f766e;
+  font-size: 18px;
 }
 
 /* Suppression */
