@@ -1,5 +1,5 @@
 <div class="page"
-     [attr.inert]="modalOuvert() || modalSuppression() ? '' : null">
+     [attr.inert]="modalOuvert() || modalSuppression() || modalMeteo() ? '' : null">
 
   <!-- En-tête -->
 
@@ -469,6 +469,13 @@
                     <div class="actions">
 
                       <button
+                        class="btn-meteo"
+                        type="button"
+                        (click)="ouvrirMeteo(v)">
+                        Météo
+                      </button>
+
+                      <button
                         class="btn-edit"
                         type="button"
                         (click)="modifierVille(v)">
@@ -826,6 +833,133 @@
         </div>
 
       </form>
+
+    </section>
+
+  </div>
+
+}
+
+<!-- POPUP METEO -->
+
+@if (modalMeteo()) {
+
+  <div class="modal-overlay"
+       (click)="fermerMeteo()">
+
+    <section
+      class="modal meteo-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="meteo-title"
+      (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+
+        <div>
+
+          <span class="category">
+            MÉTÉO ACTUELLE
+          </span>
+
+          <h2 id="meteo-title">
+            {{ villeMeteo()?.ville?.nom || 'Météo de la ville' }}
+          </h2>
+
+          <p>Données du Microservice Météo (appel synchrone).</p>
+
+        </div>
+
+        <button
+          class="close-button"
+          type="button"
+          aria-label="Fermer"
+          [disabled]="meteoChargement()"
+          (click)="fermerMeteo()">
+
+          &times;
+
+        </button>
+
+      </div>
+
+      <div class="modal-body">
+
+        @if (meteoChargement()) {
+
+          <div class="empty-state">
+            Chargement de la météo...
+          </div>
+
+        } @else if (meteoErreur()) {
+
+          <div class="message error" role="alert">
+            {{ meteoErreur() }}
+          </div>
+
+        } @else {
+
+          @for (m of villeMeteo()?.meteo ?? []; track m.id) {
+
+            <div class="meteo-grid">
+
+              <div class="meteo-item">
+                <span>Température</span>
+                <strong>{{ m.temperature }} °C</strong>
+              </div>
+
+              <div class="meteo-item">
+                <span>Condition</span>
+                <strong>{{ m.condition }}</strong>
+              </div>
+
+              <div class="meteo-item">
+                <span>Humidité</span>
+                <strong>{{ m.humidite }} %</strong>
+              </div>
+
+              <div class="meteo-item">
+                <span>Vitesse du vent</span>
+                <strong>{{ m.vitesseVent }} km/h</strong>
+              </div>
+
+              <div class="meteo-item">
+                <span>Qualité de l’air</span>
+                <strong>{{ m.qualiteAir }}</strong>
+              </div>
+
+              <div class="meteo-item">
+                <span>Indice UV</span>
+                <strong>{{ m.uvIndex }}</strong>
+              </div>
+
+            </div>
+
+          } @empty {
+
+            <div class="empty-state">
+              Aucune donnée météo pour cette ville.
+            </div>
+
+          }
+
+        }
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          class="btn-secondary"
+          type="button"
+          [disabled]="meteoChargement()"
+          (click)="fermerMeteo()">
+
+          Fermer
+
+        </button>
+
+      </div>
 
     </section>
 

@@ -12,7 +12,7 @@ import {
 } from '../../services/localisation';
 
 import {
-  Pays, Region, Ville, Continent
+  Pays, Region, Ville, Continent, VilleMeteo
 } from '../../models/localisation.model';
 
 type Onglet = 'pays' | 'regions' | 'villes';
@@ -47,6 +47,12 @@ export class Localisation implements OnInit {
 
   modalOuvert = signal(false);
   modalSuppression = signal(false);
+
+  // Meteo d'une ville (endpoint /api/villes/{id}/meteo)
+  modalMeteo = signal(false);
+  meteoChargement = signal(false);
+  meteoErreur = signal('');
+  villeMeteo = signal<VilleMeteo | null>(null);
 
   idModification: number | null = null;
   idSuppression: number | null = null;
@@ -352,6 +358,39 @@ export class Localisation implements OnInit {
         );
       }
     });
+  }
+
+  // METEO
+
+  ouvrirMeteo(ville: Ville): void {
+
+    this.villeMeteo.set(null);
+    this.meteoErreur.set('');
+    this.meteoChargement.set(true);
+    this.modalMeteo.set(true);
+
+    this.service.getVilleMeteo(ville.id).subscribe({
+      next: data => {
+        this.villeMeteo.set(data);
+        this.meteoChargement.set(false);
+      },
+      error: err => {
+        this.meteoChargement.set(false);
+        this.meteoErreur.set(
+          err.error?.message ||
+          'Impossible de récupérer la météo de cette ville.'
+        );
+      }
+    });
+  }
+
+  fermerMeteo(): void {
+
+    if (this.meteoChargement()) return;
+
+    this.modalMeteo.set(false);
+    this.villeMeteo.set(null);
+    this.meteoErreur.set('');
   }
 
   demanderSuppression(id: number, nom: string): void {

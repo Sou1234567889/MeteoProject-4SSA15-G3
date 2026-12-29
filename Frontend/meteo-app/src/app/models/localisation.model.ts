@@ -43,3 +43,21 @@ export interface Ville extends VilleRequest {
   id: number;
   regionNom: string;
 }
+
+// Meteo actuelle d'une ville (appel OpenFeign)
+
+export interface DonneeMeteo {
+  id: string;
+  idVille: string;
+  temperature: number;
+  humidite: number;
+  vitesseVent: number;
+  condition: string;
+  qualiteAir: number;
+  uvIndex: number;
+}
+
+export interface VilleMeteo {
+  ville: Ville;
+  meteo: DonneeMeteo[];
+}
