@@ -520,33 +520,24 @@ tbody tr:hover {
 /* Meteo */
 
 .meteo-modal {
-  max-width: 620px;
+  max-width: 860px;
 }
 
-.meteo-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
-.meteo-item {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px;
-  background: #f0fdfa;
-  border: 1px solid #99f6e4;
-  border-radius: 8px;
-}
-
-.meteo-item span {
-  color: #64748b;
+.meteo-table th,
+.meteo-table td {
+  padding: 10px 10px;
   font-size: 12px;
 }
 
-.meteo-item strong {
+.meteo-table .meteo-value {
   color: #0f766e;
-  font-size: 18px;
+  font-weight: 700;
+}
+
+.meteo-count {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
 }
 
 /* Suppression */
