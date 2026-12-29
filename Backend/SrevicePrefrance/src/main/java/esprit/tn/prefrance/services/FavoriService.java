@@ -12,9 +12,12 @@ import java.util.Optional;
 public class FavoriService {
 
     private final IFavori favoriRepository;
+    private final ValidationService validationService;
 
-    public FavoriService(IFavori favoriRepository) {
+    public FavoriService(IFavori favoriRepository,
+                        ValidationService validationService) {
         this.favoriRepository = favoriRepository;
+        this.validationService = validationService;
     }
 
     public List<Favori> obtenirTous() {
@@ -34,6 +37,8 @@ public class FavoriService {
     }
 
     public Favori creer(Favori favori) {
+        validationService.verifierUtilisateur(favori.getIdUtilisateur());
+        validationService.verifierVille(favori.getIdVille());
         if (favori.getDateAjout() == null) {
             favori.setDateAjout(new Date());
         }
@@ -47,6 +52,8 @@ public class FavoriService {
             if (donnees.getDateAjout() != null) {
                 favoriExistant.setDateAjout(donnees.getDateAjout());
             }
+            validationService.verifierUtilisateur(favoriExistant.getIdUtilisateur());
+            validationService.verifierVille(favoriExistant.getIdVille());
             return favoriRepository.save(favoriExistant);
         });
     }
