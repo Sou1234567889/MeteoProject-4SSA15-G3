@@ -899,43 +899,51 @@
 
         } @else {
 
-          @for (m of villeMeteo()?.meteo ?? []; track m.id) {
+          @if ((villeMeteo()?.meteo ?? []).length > 0) {
 
-            <div class="meteo-grid">
+            <div class="table-wrapper">
 
-              <div class="meteo-item">
-                <span>Température</span>
-                <strong>{{ m.temperature }} °C</strong>
-              </div>
+              <table class="meteo-table">
 
-              <div class="meteo-item">
-                <span>Condition</span>
-                <strong>{{ m.condition }}</strong>
-              </div>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Température</th>
+                    <th>Condition</th>
+                    <th>Humidité</th>
+                    <th>Vent</th>
+                    <th>Qualité de l’air</th>
+                    <th>UV</th>
+                  </tr>
+                </thead>
 
-              <div class="meteo-item">
-                <span>Humidité</span>
-                <strong>{{ m.humidite }} %</strong>
-              </div>
+                <tbody>
 
-              <div class="meteo-item">
-                <span>Vitesse du vent</span>
-                <strong>{{ m.vitesseVent }} km/h</strong>
-              </div>
+                  @for (m of villeMeteo()?.meteo ?? []; track $index) {
 
-              <div class="meteo-item">
-                <span>Qualité de l’air</span>
-                <strong>{{ m.qualiteAir }}</strong>
-              </div>
+                    <tr>
+                      <td>{{ $index + 1 }}</td>
+                      <td class="meteo-value">{{ m.temperature }} °C</td>
+                      <td class="meteo-value">{{ m.condition }}</td>
+                      <td class="meteo-value">{{ m.humidite }} %</td>
+                      <td class="meteo-value">{{ m.vitesseVent }} km/h</td>
+                      <td class="meteo-value">{{ m.qualiteAir }}</td>
+                      <td class="meteo-value">{{ m.uvIndex }}</td>
+                    </tr>
 
-              <div class="meteo-item">
-                <span>Indice UV</span>
-                <strong>{{ m.uvIndex }}</strong>
-              </div>
+                  }
+
+                </tbody>
+
+              </table>
 
             </div>
 
-          } @empty {
+            <p class="meteo-count">
+              {{ (villeMeteo()?.meteo ?? []).length }} relevé(s) météo
+            </p>
+
+          } @else {
 
             <div class="empty-state">
               Aucune donnée météo pour cette ville.
