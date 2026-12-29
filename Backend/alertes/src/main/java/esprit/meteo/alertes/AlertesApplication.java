@@ -2,8 +2,10 @@ package esprit.meteo.alertes;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.openfeign.EnableFeignClients; // ajouté
 
 @SpringBootApplication
+@EnableFeignClients // ajouté
 public class AlertesApplication {
 
 	public static void main(String[] args) {
