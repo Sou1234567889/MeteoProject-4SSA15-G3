@@ -4,6 +4,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.localisation.client.MeteoClient;
+import tn.esprit.localisation.dto.DonneesMeteoDto;
+import tn.esprit.localisation.dto.VilleMeteoResponse;
 import tn.esprit.localisation.dto.VilleRequest;
 import tn.esprit.localisation.dto.VilleResponse;
 import tn.esprit.localisation.entity.Region;
@@ -26,6 +29,7 @@ public class VilleService implements IVilleService {
     private final IVilleRepository villeRepository;
     private final IRegionRepository regionRepository;
     private final VilleEventPublisher villeEventPublisher;
+    private final MeteoClient meteoClient;
 
     @Override
     public List<VilleResponse> findAll(Long regionId, String nom) {
@@ -43,6 +47,13 @@ public class VilleService implements IVilleService {
     @Override
     public VilleResponse findById(Long id) {
         return toResponse(getOrThrow(id));
+    }
+
+    @Override
+    public VilleMeteoResponse findWithMeteo(Long id) {
+        Ville ville = getOrThrow(id);
+        List<DonneesMeteoDto> meteo = meteoClient.findByVille(String.valueOf(ville.getId()));
+        return new VilleMeteoResponse(toResponse(ville), meteo);
     }
 
     @Override

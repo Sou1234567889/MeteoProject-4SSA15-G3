@@ -1,28 +1,31 @@
-﻿import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+﻿
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-register',
-  imports: [FormsModule, RouterLink],
+  imports: [RouterLink],
   templateUrl: './register.html',
   styleUrl: './register.css'
 })
 export class Register {
 
-  nomUtilisateur = '';
-  email = '';
-  password = '';
-  confirmation = '';
+  private readonly authService = inject(AuthService);
+
   message = '';
+  loading = false;
 
-  inscrire(): void {
+  async inscrire(): Promise<void> {
 
-    if (this.password !== this.confirmation) {
-      this.message = 'Les mots de passe ne correspondent pas.';
-      return;
+    this.loading = true;
+    this.message = '';
+
+    try {
+      await this.authService.register();
+    } catch {
+      this.message = 'Inscription impossible. Veuillez réessayer.';
+      this.loading = false;
     }
-
-    this.message = "Service d'inscription non connecté.";
   }
 }

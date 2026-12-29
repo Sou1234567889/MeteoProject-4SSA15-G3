@@ -1,5 +1,4 @@
 package tn.esprit.meteoservice.services;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.meteoservice.entities.HistoriqueMeteo;
@@ -12,9 +11,14 @@ import java.util.List;
 public class HistoriqueMeteoService implements IHistoriqueMeteoService {
 
     private final IHistoriqueMeteoRepository repository;
+    private final ValidationService validationService;
 
     @Override
     public HistoriqueMeteo addHistorique(HistoriqueMeteo historique) {
+
+        // Communication synchrone
+        validationService.verifierVille(historique.getIdVille());
+
         return repository.save(historique);
     }
 
@@ -34,11 +38,19 @@ public class HistoriqueMeteoService implements IHistoriqueMeteoService {
     }
 
     @Override
-    public HistoriqueMeteo updateHistorique(String id, HistoriqueMeteo historique) {
+    public HistoriqueMeteo updateHistorique(
+            String id, HistoriqueMeteo historique) {
+
         if (repository.existsById(id)) {
+
+            // Communication synchrone
+            validationService.verifierVille(historique.getIdVille());
+
             historique.setId(id);
+
             return repository.save(historique);
         }
+
         return null;
     }
 

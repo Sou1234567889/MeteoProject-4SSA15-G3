@@ -1,5 +1,4 @@
 package tn.esprit.meteoservice.services;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.meteoservice.entities.DonneesMeteo;
@@ -15,12 +14,17 @@ public class DonneesMeteoService implements IDonneesMeteoService {
 
     private final IDonneesMeteoRepository repository;
     private final MeteoProducer meteoProducer;
+    private final ValidationService validationService;
 
     @Override
     public DonneesMeteo addDonneesMeteo(DonneesMeteo donnees) {
 
+        // Communication synchrone - OpenFeign
+        validationService.verifierVille(donnees.getIdVille());
+
         DonneesMeteo saved = repository.save(donnees);
 
+        // Communication asynchrone - RabbitMQ
         publierEvenement(saved);
 
         return saved;
@@ -47,10 +51,14 @@ public class DonneesMeteoService implements IDonneesMeteoService {
 
         if (repository.existsById(id)) {
 
+            // Communication synchrone
+            validationService.verifierVille(donnees.getIdVille());
+
             donnees.setId(id);
 
             DonneesMeteo updated = repository.save(donnees);
 
+            // Communication asynchrone
             publierEvenement(updated);
 
             return updated;

@@ -1,3 +1,4 @@
+
 using Meteo.Notifications.Data;
 using Meteo.Notifications.HealthChecks;
 using Meteo.Notifications.Messaging;
@@ -11,75 +12,152 @@ using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ---------------------------------------------------------------------------------------------
-// 1. Database
-// ---------------------------------------------------------------------------------------------
-var connectionString = builder.Configuration.GetConnectionString("NotificationDb")
+// =====================================================
+// 1. SQL SERVER
+// =====================================================
+
+var connectionString = builder.Configuration
+    .GetConnectionString("NotificationDb")
+
     ?? throw new InvalidOperationException(
-        "Connection string 'NotificationDb' is missing from appsettings.json.");
+        "Connection string NotificationDb is missing."
+    );
 
-builder.Services.AddDbContext<NotificationDbContext>(options =>
-    options.UseSqlServer(connectionString));
+builder.Services.AddDbContext<NotificationDbContext>(
+    options => options.UseSqlServer(connectionString)
+);
 
-// ---------------------------------------------------------------------------------------------
-// 2. Repositories and services (scoped = one instance per HTTP request, sharing the DbContext)
-// ---------------------------------------------------------------------------------------------
-builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
-builder.Services.AddScoped<ICanalNotificationRepository, CanalNotificationRepository>();
-builder.Services.AddScoped<IModeleNotificationRepository, ModeleNotificationRepository>();
+// =====================================================
+// 2. REPOSITORIES
+// =====================================================
 
-builder.Services.AddScoped<INotificationService, NotificationService>();
-builder.Services.AddScoped<ICanalNotificationService, CanalNotificationService>();
-builder.Services.AddScoped<IModeleNotificationService, ModeleNotificationService>();
+builder.Services.AddScoped<
+    INotificationRepository,
+    NotificationRepository>();
 
+builder.Services.AddScoped<
+    ICanalNotificationRepository,
+    CanalNotificationRepository>();
 
-// ---------------------------------------------------------------------------------------------
-// 2b. RabbitMQ consumer (asynchronous communication from Localisation)
-// ---------------------------------------------------------------------------------------------
-builder.Services.Configure<RabbitMqOptions>(builder.Configuration.GetSection(RabbitMqOptions.SectionName));
-builder.Services.AddScoped<NotificationIngestionService>();
-builder.Services.AddHostedService<VilleCreeeConsumer>();
+builder.Services.AddScoped<
+    IModeleNotificationRepository,
+    ModeleNotificationRepository>();
 
-// ---------------------------------------------------------------------------------------------
-// 3. Controllers and JSON
-// ---------------------------------------------------------------------------------------------
+// =====================================================
+// 3. SERVICES
+// =====================================================
+
+builder.Services.AddScoped<
+    INotificationService,
+    NotificationService>();
+
+builder.Services.AddScoped<
+    ICanalNotificationService,
+    CanalNotificationService>();
+
+builder.Services.AddScoped<
+    IModeleNotificationService,
+    ModeleNotificationService>();
+
+builder.Services.AddScoped<
+    NotificationIngestionService>();
+
+// =====================================================
+// 4. COMMUNICATION SYNCHRONE : HTTP CLIENT
+// =====================================================
+
+builder.Services.AddHttpClient(
+    "MeteoGateway",
+    client =>
+    {
+        client.Timeout = TimeSpan.FromSeconds(10);
+    }
+);
+
+// =====================================================
+// 5. COMMUNICATION ASYNCHRONE : RABBITMQ
+// =====================================================
+
+builder.Services.Configure<RabbitMqOptions>(
+    builder.Configuration.GetSection(
+        RabbitMqOptions.SectionName
+    )
+);
+
+// Localisation
+builder.Services.AddHostedService<
+    VilleCreeeConsumer>();
+
+// Abonnement
+builder.Services.AddHostedService<
+    AbonnementCreeConsumer>();
+
+// Users
+builder.Services.AddHostedService<
+    UtilisateurCreeConsumer>();
+
+// Alertes
+builder.Services.AddHostedService<
+    AlerteCreeeConsumer>();
+
+// =====================================================
+// 6. CONTROLLERS ET JSON
+// =====================================================
+
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
-        // Enums travel as "EMAIL", "ENVOYEE", ... instead of 0/1/2.
-        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        options.JsonSerializerOptions.Converters.Add(
+            new JsonStringEnumConverter()
+        );
     });
 
-// ---------------------------------------------------------------------------------------------
-// 4. Errors
-// ---------------------------------------------------------------------------------------------
-builder.Services.AddProblemDetails();
-builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+// =====================================================
+// 7. GESTION DES ERREURS
+// =====================================================
 
-// ---------------------------------------------------------------------------------------------
-// 5. Swagger / OpenAPI
-// ---------------------------------------------------------------------------------------------
+builder.Services.AddProblemDetails();
+
+builder.Services.AddExceptionHandler<
+    GlobalExceptionHandler>();
+
+// =====================================================
+// 8. SWAGGER
+// =====================================================
+
 builder.Services.AddEndpointsApiExplorer();
+
 builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "Notification Microservice API",
+
         Version = "v1",
-        Description = "Notification microservice of MeteoProject (4SSA15-G3) — .NET 10 / SQL Server 2025 Express."
+
+        Description =
+            "Notification microservice of MeteoProject " +
+            "(4SSA15-G3) — .NET 10 / SQL Server 2025 Express."
     });
 
-    // XML comments written in controllers and DTOs become Swagger descriptions.
-    var xmlFile = Path.Combine(AppContext.BaseDirectory, "NotificationService.xml");
+    var xmlFile = Path.Combine(
+        AppContext.BaseDirectory,
+        "NotificationService.xml"
+    );
+
     if (File.Exists(xmlFile))
     {
-        options.IncludeXmlComments(xmlFile, includeControllerXmlComments: true);
+        options.IncludeXmlComments(
+            xmlFile,
+            includeControllerXmlComments: true
+        );
     }
 });
 
-// ---------------------------------------------------------------------------------------------
-// 6. CORS for the Angular front end
-// ---------------------------------------------------------------------------------------------
+// =====================================================
+// 9. CORS ANGULAR
+// =====================================================
+
 var allowedOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
     .Get<string[]>() ?? [];
@@ -87,35 +165,45 @@ var allowedOrigins = builder.Configuration
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("FrontendPolicy", policy =>
+    {
         policy.WithOrigins(allowedOrigins)
               .AllowAnyHeader()
-              .AllowAnyMethod());
+              .AllowAnyMethod();
+    });
 });
 
-// ---------------------------------------------------------------------------------------------
-// 7. Health checks
-// ---------------------------------------------------------------------------------------------
+// =====================================================
+// 10. HEALTH CHECKS
+// =====================================================
+
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("database");
 
-// ---------------------------------------------------------------------------------------------
-// 8. Eureka service discovery (Steeltoe 4)
-// ---------------------------------------------------------------------------------------------
+// =====================================================
+// 11. EUREKA
+// =====================================================
+
 builder.Services.AddEurekaDiscoveryClient();
+
+// =====================================================
+// 12. APPLICATION
+// =====================================================
 
 var app = builder.Build();
 
-// ---------------------------------------------------------------------------------------------
-// 9. Middleware pipeline — order is significant
-// ---------------------------------------------------------------------------------------------
 app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
+
     app.UseSwaggerUI(options =>
     {
-        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Notification API v1");
+        options.SwaggerEndpoint(
+            "/swagger/v1/swagger.json",
+            "Notification API v1"
+        );
+
         options.RoutePrefix = "swagger";
     });
 }
@@ -123,6 +211,7 @@ if (app.Environment.IsDevelopment())
 app.UseCors("FrontendPolicy");
 
 app.MapControllers();
+
 app.MapHealthChecks("/health");
 
 app.Run();

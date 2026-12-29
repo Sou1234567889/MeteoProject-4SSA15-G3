@@ -12,4 +12,5 @@ public interface AbonnementRepository extends JpaRepository<AbonnementAlerte, Lo
 
     boolean existsByIdUtilisateurAndIdVilleAndCategorie(Long idUtilisateur, Long idVille,
                                                         CategorieAbonnement categorie);
+    void deleteByIdUtilisateur(Long idUtilisateur);
 }

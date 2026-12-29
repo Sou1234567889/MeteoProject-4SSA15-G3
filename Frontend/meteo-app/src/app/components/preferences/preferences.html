@@ -1,1 +1,255 @@
-<p>preferences works!</p>
+
+<div class="preferences-page">
+
+  <header class="page-banner">
+    <div>
+      <span class="subtitle">MON ESPACE</span>
+      <h1>Mes préférences</h1>
+      <p>
+        Personnalisez votre expérience météorologique.
+      </p>
+    </div>
+  </header>
+
+  @if (messageSucces()) {
+    <div class="alert success" role="status">
+      {{ messageSucces() }}
+    </div>
+  }
+
+  @if (messageErreur()) {
+    <div class="alert error" role="alert">
+      {{ messageErreur() }}
+    </div>
+  }
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <span>Langue sélectionnée</span>
+      <strong>
+        {{
+          preference.langue === 'FR' ? 'Français' :
+          preference.langue === 'AR' ? 'Arabe' :
+          preference.langue === 'EN' ? 'Anglais' :
+          preference.langue
+        }}
+      </strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Unité de température</span>
+      <strong>
+        {{
+          preference.unites === 'CELSIUS'
+          ? 'Celsius °C'
+          : preference.unites === 'FAHRENHEIT'
+          ? 'Fahrenheit °F'
+          : preference.unites
+        }}
+      </strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Villes favorites</span>
+      <strong>{{ favoris().length }}</strong>
+    </div>
+
+  </div>
+
+  <div class="content-grid">
+
+    <section class="panel">
+
+      <div class="panel-header">
+        <h2>Langue et affichage</h2>
+        <p>Configurez vos préférences personnelles.</p>
+      </div>
+
+      @if (chargement()) {
+        <p class="empty">Chargement...</p>
+      }
+
+      <div class="form-group">
+
+        <label for="langue">
+          Langue préférée
+        </label>
+
+        <select
+          id="langue"
+          [(ngModel)]="preference.langue">
+
+          <option value="FR">Français</option>
+          <option value="AR">العربية</option>
+          <option value="EN">English</option>
+
+        </select>
+
+      </div>
+
+      <div class="form-group">
+
+        <label>Unité de température</label>
+
+        <div class="units-grid">
+
+          <label
+            class="unit-option"
+            [class.selected]="preference.unites === 'CELSIUS'">
+
+            <input
+              type="radio"
+              name="unites"
+              value="CELSIUS"
+              [(ngModel)]="preference.unites">
+
+            <strong>°C</strong>
+            <span>Celsius</span>
+
+          </label>
+
+          <label
+            class="unit-option"
+            [class.selected]="preference.unites === 'FAHRENHEIT'">
+
+            <input
+              type="radio"
+              name="unites"
+              value="FAHRENHEIT"
+              [(ngModel)]="preference.unites">
+
+            <strong>°F</strong>
+            <span>Fahrenheit</span>
+
+          </label>
+
+        </div>
+
+      </div>
+
+      <div class="actions">
+
+        <button
+          class="btn-secondary"
+          type="button"
+          (click)="reinitialiser()">
+          Réinitialiser
+        </button>
+
+        <button
+          class="btn-primary"
+          type="button"
+          [disabled]="sauvegarde() || !preferenceChargee()"
+          (click)="enregistrer()">
+
+          {{ sauvegarde() ? 'Enregistrement...' : 'Enregistrer' }}
+
+        </button>
+
+      </div>
+
+    </section>
+
+    <section class="panel">
+
+      <div class="panel-header">
+        <h2>Mes villes favorites</h2>
+        <p>
+          Retrouvez facilement vos villes préférées.
+        </p>
+      </div>
+
+      <div class="form-group">
+
+        <label for="ville">Ajouter une ville</label>
+
+        <div class="add-city">
+
+          <select
+            id="ville"
+            [(ngModel)]="villeSelectionnee">
+
+            <option value="">
+              Sélectionner une ville
+            </option>
+
+            @for (ville of villes(); track ville.id) {
+
+              <option [value]="ville.id">
+                {{ ville.nom }} - {{ ville.regionNom }}
+              </option>
+
+            }
+
+          </select>
+
+          <button
+            class="btn-primary"
+            type="button"
+            [disabled]="!villeSelectionnee || !favorisCharges()"
+            (click)="ajouterFavori()">
+
+            Ajouter
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="favorites-list">
+
+        @for (favori of favoris(); track favori.id ?? favori.idVille) {
+
+          <div class="favorite-item">
+
+            <div class="city-avatar">
+              {{ getNomVille(favori.idVille).charAt(0) }}
+            </div>
+
+            <div class="city-info">
+
+              <strong>
+                {{ getNomVille(favori.idVille) }}
+              </strong>
+
+              <span>
+                {{ getRegionVille(favori.idVille) }}
+              </span>
+
+            </div>
+
+            <button
+              class="btn-delete"
+              type="button"
+              [disabled]="!favori.id"
+              (click)="supprimerFavori(favori)">
+
+              Supprimer
+
+            </button>
+
+          </div>
+
+        } @empty {
+
+          <div class="empty">
+
+            <h3>Aucune ville favorite</h3>
+
+            <p>
+              Ajoutez une ville pour personnaliser votre espace.
+            </p>
+
+          </div>
+
+        }
+
+      </div>
+
+    </section>
+
+  </div>
+
+</div>
