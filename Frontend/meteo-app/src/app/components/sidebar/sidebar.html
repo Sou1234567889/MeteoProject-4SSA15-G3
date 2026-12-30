@@ -1,0 +1,163 @@
+
+<aside class="sidebar">
+
+  <div class="logo">
+
+    <img src="images/logo (2).png"
+         alt="MeteoProject">
+
+    <p>Plateforme météorologique</p>
+
+  </div>
+
+  <nav>
+
+    @if (connected) {
+
+      @if (isAdmin) {
+
+        <p class="section-title">
+          ADMINISTRATION
+        </p>
+
+        <a [routerLink]="dashboardRoute"
+           routerLinkActive="active">
+          Tableau de bord
+        </a>
+
+        <p class="section-title">
+          GESTION MÉTÉOROLOGIQUE
+        </p>
+
+        <a routerLink="/meteo"
+           routerLinkActive="active">
+          Gestion météo
+        </a>
+
+        <a routerLink="/localisation"
+           routerLinkActive="active">
+          Gestion des localisations
+        </a>
+
+        <a routerLink="/previsions"
+           routerLinkActive="active">
+          Gestion des prévisions
+        </a>
+
+        <a routerLink="/historique"
+           routerLinkActive="active">
+          Gestion des historiques
+        </a>
+
+        <a routerLink="/alertes"
+           routerLinkActive="active">
+          Gestion des alertes
+        </a>
+
+        <a routerLink="/statistiques"
+           routerLinkActive="active">
+          Gestion des statistiques
+        </a>
+
+        <p class="section-title">
+          GESTION DES SERVICES
+        </p>
+
+        <a routerLink="/abonnements"
+           routerLinkActive="active">
+          Gestion des abonnements
+        </a>
+
+        <a routerLink="/preferences"
+           routerLinkActive="active">
+          Gestion des préférences
+        </a>
+
+        <a routerLink="/notifications"
+           routerLinkActive="active">
+          Gestion des notifications
+        </a>
+
+      } @else {
+
+        <p class="section-title">
+          PRINCIPAL
+        </p>
+
+        <a [routerLink]="dashboardRoute"
+           routerLinkActive="active">
+          Tableau de bord
+        </a>
+
+        <a routerLink="/meteo"
+           routerLinkActive="active">
+          Météo
+        </a>
+
+        <a routerLink="/localisation"
+           routerLinkActive="active">
+          Localisation
+        </a>
+
+        <a routerLink="/previsions"
+           routerLinkActive="active">
+          Prévisions
+        </a>
+
+        <a routerLink="/historique"
+           routerLinkActive="active">
+          Historique
+        </a>
+
+        <a routerLink="/alertes"
+           routerLinkActive="active">
+          Alertes météo
+        </a>
+
+        <a routerLink="/statistiques"
+           routerLinkActive="active">
+          Statistiques
+        </a>
+
+        <p class="section-title">
+          MON ESPACE
+        </p>
+
+        <a routerLink="/abonnements"
+           routerLinkActive="active">
+          Mes abonnements
+        </a>
+
+        <a routerLink="/preferences"
+           routerLinkActive="active">
+          Mes préférences
+        </a>
+
+        <a routerLink="/notifications"
+           routerLinkActive="active">
+          Mes notifications
+        </a>
+
+      }
+
+    } @else {
+
+      <p class="section-title">
+        AUTHENTIFICATION
+      </p>
+
+      <a routerLink="/login"
+         routerLinkActive="active">
+        Connexion
+      </a>
+
+      <a routerLink="/register"
+         routerLinkActive="active">
+        Inscription
+      </a>
+
+    }
+
+  </nav>
+
+</aside>

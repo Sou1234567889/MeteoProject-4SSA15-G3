@@ -1,0 +1,214 @@
+
+<header class="header">
+
+  <div class="titre">
+
+    <h2>Plateforme météorologique</h2>
+
+    @if (connected && isAdmin) {
+      <p>Espace administration</p>
+    } @else {
+      <p>Consultation des données météo</p>
+    }
+
+  </div>
+
+  @if (connected) {
+
+    <form class="recherche"
+          (ngSubmit)="rechercher()">
+
+      <input
+        type="text"
+        name="recherche"
+        [(ngModel)]="recherche"
+        placeholder="Rechercher une ville"
+        aria-label="Rechercher une ville"
+        required
+      >
+
+      <button type="submit">
+        Rechercher
+      </button>
+
+    </form>
+
+  }
+
+  <div class="actions">
+
+    @if (connected) {
+
+      <div class="notification-wrapper">
+
+        <!-- Cloche -->
+        <button
+          type="button"
+          class="notification-bell"
+          [class.bell-active]="notificationsOuvertes"
+          [attr.aria-expanded]="notificationsOuvertes"
+          aria-label="Afficher les notifications"
+          title="Notifications"
+          (click)="ouvrirNotifications()">
+
+          <svg
+            [class.bell-ring]="animationCloche"
+            xmlns="http://www.w3.org/2000/svg"
+            width="25"
+            height="25"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round">
+
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+            <path d="M10 21a2 2 0 0 0 4 0"/>
+
+          </svg>
+
+          @if (nombreNonLues > 0) {
+
+            <span class="notification-badge">
+              {{ nombreNonLues > 99 ? '99+' : nombreNonLues }}
+            </span>
+
+          }
+
+        </button>
+
+        <!-- Liste deroulante -->
+        @if (notificationsOuvertes) {
+
+          <div class="notification-dropdown">
+
+            <div class="notification-heading">
+
+              <div>
+                <h3>Notifications</h3>
+                <p>{{ nombreNonLues }} non lue(s)</p>
+              </div>
+
+              <button
+                type="button"
+                class="close-notifications"
+                aria-label="Fermer les notifications"
+                (click)="fermerNotifications()">
+                &times;
+              </button>
+
+            </div>
+
+            <div class="notification-toolbar">
+
+              <button
+                type="button"
+                (click)="toutMarquerCommeLu()">
+                Tout marquer comme lu
+              </button>
+
+              <button
+                type="button"
+                class="sound-button"
+                [class.sound-active]="sonActive"
+                [attr.aria-pressed]="sonActive"
+                (click)="activerSon()">
+
+                {{ sonActive ? 'Son activé' : 'Son désactivé' }}
+
+              </button>
+
+            </div>
+
+            <div class="notification-list">
+
+              @for (notification of notifications;
+                    track notification.id) {
+
+                <button
+                  type="button"
+                  class="notification-item"
+                  [class.unread]="!notification.lue"
+                  (click)="marquerCommeLue(notification.id)">
+
+                  <div class="notification-content">
+
+                    <span
+                      class="notification-type"
+                      [class.type-alerte]="notification.type === 'ALERTE'">
+
+                      {{ notification.type }}
+
+                    </span>
+
+                    <h4>{{ notification.titre }}</h4>
+
+                    <p>{{ notification.message }}</p>
+
+                    <small>{{ notification.date }}</small>
+
+                  </div>
+
+                  @if (!notification.lue) {
+                    <span class="unread-dot"></span>
+                  }
+
+                </button>
+
+              } @empty {
+
+                <div class="notification-empty">
+                  Aucune notification disponible.
+                </div>
+
+              }
+
+            </div>
+
+            <div class="notification-footer">
+
+              <a
+                routerLink="/notifications"
+                (click)="fermerNotifications()">
+
+                Voir toutes les notifications
+
+              </a>
+
+            </div>
+
+          </div>
+
+        }
+
+      </div>
+
+      <div class="user-info">
+        <strong>{{ username }}</strong>
+        <span>{{ role }}</span>
+      </div>
+
+      <button
+        type="button"
+        class="deconnexion"
+        (click)="deconnecter()">
+
+        Déconnexion
+
+      </button>
+
+    } @else {
+
+      <a routerLink="/login"
+         class="connexion">
+
+        Connexion
+
+      </a>
+
+    }
+
+  </div>
+
+</header>

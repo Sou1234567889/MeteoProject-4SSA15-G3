@@ -1,0 +1,29 @@
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: #f1f5f9;
+}
+
+.content {
+  flex: 1;
+  padding: 25px;
+}
+
+.auth-layout {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #122c50, #2563eb);
+}
+
+.auth-layout > router-outlet {
+  display: none;
+}

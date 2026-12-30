@@ -1,0 +1,40 @@
+
+<div class="login-container">
+
+  <div class="login-card">
+
+    <img src="images/logo (2).png"
+         alt="MeteoProject"
+         class="logo">
+
+    <h2>Connexion</h2>
+
+    <p class="description">
+      Connectez-vous à votre espace personnel.
+    </p>
+
+    <p class="description">
+      Accédez à votre compte avec notre système
+      d'authentification sécurisé.
+    </p>
+
+    <button type="button"
+            (click)="connecter()"
+            [disabled]="loading">
+
+      {{ loading ? 'Connexion en cours...' : 'Se connecter' }}
+
+    </button>
+
+    @if (message) {
+      <p class="message">{{ message }}</p>
+    }
+
+    <p class="inscription">
+      Vous n'avez pas de compte ?
+      <a routerLink="/register">Créer un compte</a>
+    </p>
+
+  </div>
+
+</div>

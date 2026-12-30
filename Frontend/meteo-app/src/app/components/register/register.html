@@ -1,0 +1,45 @@
+
+<div class="register-container">
+
+  <div class="register-card">
+
+    <img src="images/logo (2).png"
+         alt="MeteoProject"
+         class="logo">
+
+    <h2>Créer un compte</h2>
+
+    <p class="description">
+      Bienvenue sur MeteoProject
+    </p>
+
+    <p class="description">
+      Créez votre compte en toute sécurité et profitez
+      de nos services météorologiques.
+    </p>
+
+    <button type="button"
+            (click)="inscrire()"
+            [disabled]="loading">
+
+      {{ loading ? 'Redirection en cours...' : "S'inscrire" }}
+
+    </button>
+
+    @if (message) {
+      <p class="message">{{ message }}</p>
+    }
+
+    <p class="connexion">
+      Vous avez déjà un compte ?
+      <a routerLink="/login">Se connecter</a>
+    </p>
+
+    <div class="footer-register">
+      <img src="images/esprit.png" alt="ESPRIT">
+      <p>4SSA15 - Groupe 3</p>
+    </div>
+
+  </div>
+
+</div>

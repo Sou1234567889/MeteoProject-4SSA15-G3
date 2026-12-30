@@ -1,5 +1,4 @@
 package tn.esprit.meteoservice.services;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.meteoservice.entities.Prevision;
@@ -12,9 +11,14 @@ import java.util.List;
 public class PrevisionService implements IPrevisionService {
 
     private final IPrevisionRepository repository;
+    private final ValidationService validationService;
 
     @Override
     public Prevision addPrevision(Prevision prevision) {
+
+        // Communication synchrone
+        validationService.verifierVille(prevision.getIdVille());
+
         return repository.save(prevision);
     }
 
@@ -34,11 +38,19 @@ public class PrevisionService implements IPrevisionService {
     }
 
     @Override
-    public Prevision updatePrevision(String id, Prevision prevision) {
+    public Prevision updatePrevision(
+            String id, Prevision prevision) {
+
         if (repository.existsById(id)) {
+
+            // Communication synchrone
+            validationService.verifierVille(prevision.getIdVille());
+
             prevision.setId(id);
+
             return repository.save(prevision);
         }
+
         return null;
     }
 

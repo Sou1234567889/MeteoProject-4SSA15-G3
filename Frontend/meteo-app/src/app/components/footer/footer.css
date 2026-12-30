@@ -1,0 +1,63 @@
+.footer {
+  background-color: white;
+  border-top: 1px solid #dce3ed;
+  padding: 20px 30px 12px;
+  font-family: Arial, sans-serif;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.footer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.footer-left h3 {
+  color: #122c50;
+  font-size: 20px;
+  margin: 0 0 10px;
+}
+
+.footer-left p {
+  margin: 5px 0;
+}
+
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.footer-right p {
+  margin: 5px 0;
+}
+
+.esprit-logo {
+  display: block;
+  width: 130px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.copyright {
+  text-align: center;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 12px;
+  margin-top: 15px;
+  font-size: 12px;
+}
+
+@media (max-width: 768px) {
+  .footer-top {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .footer-right {
+    flex-direction: column;
+    gap: 10px;
+  }
+}

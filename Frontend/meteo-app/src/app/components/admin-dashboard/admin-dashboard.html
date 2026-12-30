@@ -1,0 +1,169 @@
+
+<div class="admin-dashboard">
+
+  <div class="page-header">
+
+    <h1>Tableau de bord Administrateur</h1>
+
+    <p>
+      Administration et gestion de la plateforme météorologique.
+    </p>
+
+  </div>
+
+  <section class="welcome-banner">
+
+    <div class="welcome-content">
+
+      <span class="role-label">
+        Espace administration
+      </span>
+
+      <h2>Bienvenue, {{ username }}</h2>
+
+      <p>
+        Retrouvez les différents services de MeteoProject
+        et accédez aux fonctionnalités de gestion
+        de la plateforme.
+      </p>
+
+    </div>
+
+    <div class="welcome-logo">
+      <img
+        src="images/logo (2).png"
+        alt="MeteoProject">
+    </div>
+
+  </section>
+
+  <section class="statistics">
+
+    <article class="stat-card">
+      <p>Microservices métier prévus</p>
+      <h3>8</h3>
+      <span>Architecture distribuée</span>
+    </article>
+
+    <article class="stat-card">
+      <p>Authentification</p>
+      <h3>Keycloak</h3>
+      <span>Gestion des accès</span>
+    </article>
+
+    <article class="stat-card">
+      <p>Communication</p>
+      <h3>API Gateway</h3>
+      <span>Point d'accès central</span>
+    </article>
+
+    <article class="stat-card">
+      <p>Rôles utilisateurs</p>
+      <h3>2</h3>
+      <span>ADMIN et USER</span>
+    </article>
+
+  </section>
+
+  <section class="management-section">
+
+    <div class="section-header">
+
+      <h2>Gestion de la plateforme</h2>
+
+      <p>
+        Sélectionnez un module pour accéder
+        à ses fonctionnalités.
+      </p>
+
+    </div>
+
+    <div class="modules-grid">
+
+      @for (module of modules; track module.route) {
+
+        <article class="module-card">
+
+          <h3>{{ module.titre }}</h3>
+
+          <p>{{ module.description }}</p>
+
+          <a
+            class="module-link"
+            [routerLink]="module.route">
+            Accéder au module
+          </a>
+
+        </article>
+
+      }
+
+    </div>
+
+  </section>
+
+  <section class="security-section">
+
+    <div class="section-header">
+
+      <h2>Administration et sécurité</h2>
+
+      <p>
+        Gestion des comptes, des autorisations
+        et des accès à la plateforme.
+      </p>
+
+    </div>
+
+    <div class="security-grid">
+
+      <article class="security-card">
+
+        <h3>Gestion des utilisateurs</h3>
+
+        <p>
+          Consulter et administrer les comptes
+          des utilisateurs de MeteoProject.
+        </p>
+
+        <span class="module-status">
+          En cours d'intégration
+        </span>
+
+      </article>
+
+      <article class="security-card">
+
+        <h3>Gestion des rôles</h3>
+
+        <p>
+          Administrer les rôles et les autorisations
+          des utilisateurs.
+        </p>
+
+        <span class="module-status">
+          En cours d'intégration
+        </span>
+
+      </article>
+
+      <article class="security-card">
+
+        <h3>Gestion des clés API</h3>
+
+        <p>
+          Gérer les clés d'accès et les autorisations
+          aux services de la plateforme.
+        </p>
+
+        <span class="module-status">
+          En cours d'intégration
+        </span>
+
+      </article>
+
+    </div>
+
+  </section>
+
+</div>
