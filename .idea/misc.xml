@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ExternalStorageConfigurationManager" enabled="true" />
+  <component name="MavenProjectsManager">
+    <option name="originalFiles">
+      <list>
+        <option value="$PROJECT_DIR$/Backend/UsersService/pom.xml" />
+        <option value="$PROJECT_DIR$/Backend/StatistiqueService/pom.xml" />
+        <option value="$PROJECT_DIR$/Backend/SrevicePrefrance/pom.xml" />
+        <option value="$PROJECT_DIR$/Backend/MeteoService/pom.xml" />
+        <option value="$PROJECT_DIR$/Backend/localisation/pom.xml" />
+        <option value="$PROJECT_DIR$/Backend/Gateway/pom.xml" />
+        <option value="$PROJECT_DIR$/Backend/eureka/pom.xml" />
+        <option value="$PROJECT_DIR$/Backend/alertes/pom.xml" />
+        <option value="$PROJECT_DIR$/Backend/abonnement/pom.xml" />
+      </list>
+    </option>
+  </component>
+  <component name="ProjectRootManager" version="2" languageLevel="JDK_23" default="true" project-jdk-name="23" project-jdk-type="JavaSDK">
+    <output url="file://$PROJECT_DIR$/out" />
+  </component>
+</project>
