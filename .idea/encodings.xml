@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="Encoding">
+    <file url="file://$APPLICATION_HOME_DIR$/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/Backend/Gateway/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/Backend/MeteoService/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/Backend/SrevicePrefrance/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/Backend/StatistiqueService/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/Backend/UsersService/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/Backend/abonnement/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/Backend/alertes/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/Backend/eureka/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/Backend/localisation/src/main/java" charset="UTF-8" />
+  </component>
+</project>

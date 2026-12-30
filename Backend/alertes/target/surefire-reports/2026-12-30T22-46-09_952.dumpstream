@@ -1,0 +1,5 @@
+# Created at 2026-12-30T22:46:10.114
+Boot Manifest-JAR contains absolute paths in classpath 'D:\MeteoProject-4SSA15-G3\Backend\alertes\target\test-classes'
+Hint: <argLine>-Djdk.net.URLClassPath.disableClassPathURLCheck=true</argLine>
+'other' has different root
+

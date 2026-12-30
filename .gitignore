@@ -1,3 +1,6 @@
 .idea/
 .idea/*.iml
 .idea/*.xml
+
+target/
+node_modules/
